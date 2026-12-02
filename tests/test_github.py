@@ -158,6 +158,7 @@ def test_write_config_prefers_the_repository_config(tmp_path):
     (root / "aegis-project.json").write_text(json.dumps({"logs": "logs/a.jsonl", "run": ["node", "s.js"]}))
     config = json.loads(github.write_config(github.Repo("o", "r"), root, "abc", tmp_path).read_text(encoding="utf-8"))
     assert config["logs"] == "logs/a.jsonl" and config["run"] == ["node", "s.js"] and "http" not in config
+    assert config["install"] == []
     assert config["project"] == "o__r" and config["source"]["commit"] == "abc"
 
 

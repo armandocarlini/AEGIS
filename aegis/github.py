@@ -336,6 +336,7 @@ def write_config(repo: Repo, root: Path, commit: str | None, base: Path) -> Path
             raise ValueError(f"O aegis-project.json do repositório é inválido: {exc}") from exc
         if "http" not in theirs:
             config.pop("http")  # the project writes its own log; the proxy would duplicate every request
+        config["install"] = []  # only what the repository's own config asks for
         config.update({k: v for k, v in theirs.items() if k != "project"})
         config["notes"] = ["Configuração lida do aegis-project.json do próprio repositório."]
     path = Path(base) / f"{name.replace('/', '__')}.aegis-project.json"
