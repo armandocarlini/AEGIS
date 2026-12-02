@@ -154,6 +154,9 @@ class ProjectLab:
     def _env(self, folder, port=None):
         env = os.environ.copy()
         env["AEGIS_ACCESS_LOG"] = str(self.telemetry)
+        # No bytecode cache in copies: an edit with the same size in the same second would otherwise run the
+        # stale .pyc, and the tests would validate code that is not the reviewed draft.
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         if self.app_port is not None:
             env["PORT"] = str(port or self.app_port)
         if self.pythonpath:
