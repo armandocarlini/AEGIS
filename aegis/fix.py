@@ -140,7 +140,12 @@ def apply(project: Path, ws: Path, files: list[str], inc_id: str, approver: str)
             dst.unlink()
     if clean:
         subprocess.run(["git", "add", "--", *files], cwd=project, check=True, capture_output=True)
-        subprocess.run(["git", "commit", "-m", f"AEGIS: correção do {inc_id} (aprovada por {approver})"], cwd=project, check=True, capture_output=True)
+        # Without a configured git identity (fresh machines, CI), commit as AEGIS instead of failing.
+        has_identity = all(subprocess.run(["git", "config", key], cwd=project, capture_output=True, text=True).stdout.strip()
+                           for key in ("user.name", "user.email"))
+        identity = [] if has_identity else ["-c", "user.name=AEGIS", "-c", "user.email=aegis@localhost"]
+        subprocess.run(["git", *identity, "commit", "-m", f"AEGIS: correção do {inc_id} (aprovada por {approver})"],
+                       cwd=project, check=True, capture_output=True)
         return f"no branch git '{branch}' (um commit). Revise e faça o merge/deploy como de costume."
     return f"direto nos arquivos (originais guardados em .aegis/backups/{inc_id})."
 
