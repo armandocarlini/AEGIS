@@ -14,6 +14,8 @@ short_description: Production bug detection (ML) + agent debug, human-approved
 **Detecção de bugs em produção com Machine Learning + depuração por agente de IA, com aprovação humana**
 Trabalho da disciplina de Machine Learning, Engenharia da Computação (entrega 26/11/2026).
 
+[Demonstração no Hugging Face](https://huggingface.co/spaces/armandocarlini/aegis-self-healing) · [Código no GitHub](https://github.com/armandocarlini/AEGIS)
+
 Muitos bugs não aparecem no dia de uma atualização: surgem **com o sistema em uso**, um pico de acessos,
 um dado inesperado de um cliente, o banco de dados travando. Eles costumam levar tempo para ser notados e,
 muitas vezes, só são descobertos quando um usuário reclama no suporte.
@@ -29,6 +31,53 @@ rapidamente o problema em produção e atua como **executor de debug**.
 4. Um **humano revisa**: pode editar o código, pedir mudanças ao próprio agente, aprovar ou rejeitar. A
    aprovação vale só para o código exato que foi testado (SHA-256); qualquer edição exige novos testes.
 5. O orquestrador publica, faz smoke test e observa a produção; se o problema persistir, **desfaz sozinho**.
+
+## Modelos em uso
+
+| Parte | Modelo | Especificação |
+|---|---|---|
+| Detecção (ML) | **Isolation Forest** `aegis-iforest-1.0.0` (scikit-learn 1.9.1) | `n_estimators=100`, `max_samples=256`, `max_features=1.0`, `bootstrap=False`, `contamination="auto"`, `random_state=42`; 5 métricas por janela de 10 s; limite 0,6136 (quantil 0,98 de 500 janelas normais de calibração); alerta após 2 janelas anormais seguidas |
+| Detecção nos seus projetos | Isolation Forest treinado no próprio projeto | mesmos hiperparâmetros, treinado com a telemetria normal do projeto (Laboratório, Estúdio e importação do GitHub) |
+| Agente de debug | **Claude Code CLI** com **`claude-opus-5-5`** (Claude Opus 5.5, Anthropic) | fixado com `--model` em toda chamada; troque com `AEGIS_AGENT_MODEL`. Ferramentas Read/Edit/Write numa cópia isolada; Bash e web bloqueados |
+
+A página inicial mostra essa especificação, lida de `model.json` e `metrics.json`. Com o Estúdio local, o topo
+da página indica `AGENTE AO VIVO · <modelo>` e `GET /api/ping` devolve o modelo efetivo. As respostas gravadas
+exibidas no Space vieram de execuções reais do Claude Code CLI anteriores à fixação do modelo, e o modelo não
+ficou registrado nelas.
+
+## Importar um projeto do GitHub
+
+Cole a URL de um repositório e use o AEGIS nele:
+
+```bash
+python -m pip install -r requirements.txt
+python -m src.studio --github https://github.com/usuario/projeto
+```
+
+Ou rode só `python -m src.studio`, abra `http://127.0.0.1:8770`, vá ao **Laboratório**, pareie com o código do
+terminal e cole a URL em **Importar do GitHub**. O AEGIS:
+
+1. baixa o repositório em `runtime/github/<dono>__<repo>` (`git clone --depth 1`; sem git, o zip da API do GitHub);
+2. detecta a stack e gera `runtime/github/<dono>__<repo>.aegis-project.json` com instalação, execução e testes:
+   Node.js (`npm`/`yarn`/`pnpm`, scripts `start`/`dev`/`test`), Python (venv própria, Flask, FastAPI, Django ou
+   script, pytest), Go, Java (Maven/Gradle). Se o repositório tiver `aegis-project.json`, ele é usado;
+3. instala as dependências (`npm ci`, `pip install -r requirements.txt`…) no download, nunca no ambiente do AEGIS;
+4. roda **cópias** do projeto atrás de um **proxy de telemetria**: o serviço recebe a porta em `PORT` e cada
+   acesso vira uma linha de log (tempo, status, rota e, em HTTP 5xx, o início da resposta como erro). O projeto
+   não precisa escrever logs em formato nenhum;
+5. na **Operação**: **Executar cópia** (os testes rodam antes), **Gerar tráfego normal** (acessos às rotas GET
+   encontradas no código), **Aprender com a cópia**, e então o ciclo de sempre: incidente, agente, testes,
+   aprovação do SHA-256, publicação na cópia, verificação e rollback automático.
+
+Repositórios privados usam as credenciais do git desta máquina ou `GITHUB_TOKEN`. Sem o Estúdio, o Space importa
+pelo navegador apenas projetos Python no formato do Laboratório (`app.py` com `handle(db, request)`).
+
+Para colocar a telemetria na frente de um serviço que já está rodando (sem mudar o código dele):
+
+```bash
+python -m aegis proxy --porta 8080 --destino 3000 --logs logs/acesso.jsonl
+python -m aegis learn --logs logs/acesso.jsonl && python -m aegis watch --logs logs/acesso.jsonl
+```
 
 > **Pergunta de pesquisa:** como combinar detecção de anomalias por ML e agentes de desenvolvimento para
 > reduzir o tempo de identificação e resolução de bugs que surgem em produção, preservando a confiabilidade
@@ -67,7 +116,8 @@ compatíveis rodam no navegador via Pyodide. Espere aparecer “Python pronto”
 
 ## Usar a Operação com seu próprio projeto
 
-O Space e a versão baixada usam a mesma Operação. Para rodar Node.js, Python, Java ou outra linguagem
+O Space e a versão baixada usam a mesma Operação. Para um repositório do GitHub, veja
+[Importar um projeto do GitHub](#importar-um-projeto-do-github): ele gera esta configuração sozinho. Para rodar Node.js, Python, Java ou outra linguagem
 com as bibliotecas do seu projeto, use o Estúdio como ponte local. Seu runtime e os comandos de teste
 continuam os mesmos que você usa para desenvolver.
 
@@ -286,7 +336,8 @@ Medições das execuções registradas (`artifacts/scenarios/*/run.json`, média
 
 ## 6. Como executar
 
-Requer Python 3.11+ (testado com 3.12).
+Requer Python 3.11+ (testado com 3.12). Testes: `tests/test_github.py` cobre a importação, o proxy e um
+projeto HTTP baixado rodando até o Isolation Forest detectar o erro.
 
 ```bash
 pip install -r requirements.txt
@@ -296,6 +347,7 @@ python -m src.run_demo --scenario growth         # ciclo completo; agente ao viv
 python -m src.run_demo --scenario gift --refine "seu pedido ao agente"
 python -m src.run_demo --scenario dblock --agent replay --decision approve
 python -m src.studio                             # interface + agente ao vivo em http://127.0.0.1:8770
+python -m src.studio --github https://github.com/usuario/projeto   # importa e abre um repositório
 python -m src.build_space                        # copia os artefatos reais para space/
 ```
 
