@@ -1,0 +1,46 @@
+{
+  "recorded_from": "claude-code-cli",
+  "incident": "INC-20261125-160608",
+  "request": null,
+  "duration_s": 42.6,
+  "tests": "8 passed in 0.37s",
+  "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -1,7 +1,23 @@\n \"\"\"Orders service (production 2.4.0): summary of today's orders with items and totals.\"\"\"\n \n+import time\n \n-def get_orders_summary(db):\n+# Transient \"database is locked\" errors (SQLite writer holding the lock) are retried\n+# with a short exponential backoff. Total extra wait on the failing path is ~0.75 s.\n+_MAX_ATTEMPTS = 5\n+_BASE_DELAY_S = 0.05\n+\n+\n+def _is_lock_error(exc):\n+    msg = str(exc).lower()\n+    return (\n+        \"database is locked\" in msg\n+        or \"database table is locked\" in msg\n+        or \"database is busy\" in msg\n+    )\n+\n+\n+def _read_orders_summary(db):\n     orders = db.execute(\n         \"SELECT o.id, c.name, o.created_at FROM orders o JOIN customers c ON c.id = o.customer_id ORDER BY o.id\"\n     ).fetchall()\n@@ -21,3 +37,16 @@\n             \"total\": round(sum(i[\"qty\"] * (i[\"unit_price\"] or 0) for i in items), 2),\n         })\n     return result\n+\n+\n+def get_orders_summary(db):\n+    attempt = 0\n+    while True:\n+        try:\n+            # The read is stateless, so restarting it from scratch is safe.\n+            return _read_orders_summary(db)\n+        except Exception as exc:\n+            attempt += 1\n+            if attempt >= _MAX_ATTEMPTS or not _is_lock_error(exc):\n+                raise\n+            time.sleep(_BASE_DELAY_S * (2 ** (attempt - 1)))\n",
+  "raw": {
+    "result": "I fixed `orders_service.py` so the summary endpoint retries reads that fail with a database lock, and wrote `DIAGNOSIS.md` in Brazilian Portuguese. I did not run any tests, since shell commands were off-limits. I checked the response contract by reading the code.\n\n**Root cause (probable):** The endpoint runs two plain reads (orders, then order items) with no error handling or retry. When a concurrent writer holds the SQLite lock, the read fails with `OperationalError: database is locked` and the request returns 500. The logs fit a short, intermittent lock: the failures come in bursts, latency stays normal, and the request volume is stable, so this does not look like a load increase. I could not confirm which writer holds the lock or how the connection is configured, because the incident only includes the endpoint's logs.\n\n**Fix:** The read logic moved unchanged into `_read_orders_summary(db)`. `get_orders_summary(db)` restarts that read up to 5 times, with backoff of 0.05 s to 0.4 s, but only for lock errors. Other errors propagate as before. The keys, ordering, totals, empty-database case, and orders-without-items case are unchanged.\n\n**Risks:**\n- The retry hides the contention rather than removing it. A lock held for more than about 0.75 s still returns 500.\n- Requests that hit a lock become slower, by up to about 0.75 s.\n- Retries add reads while the database is already under pressure.\n- The two reads are not in one transaction, so an order created between them can show with no items. That behaviour predates this change.\n\n**Next steps for the team:** check the journal mode and busy timeout on the production connection, and find which writer holds the lock. The DIAGNOSIS.md also lists these as follow-ups.\n\nFiles changed: `orders_service.py` (rewritten) and `DIAGNOSIS.md` (new).",
+    "num_turns": 5,
+    "duration_ms": 41080,
+    "is_error": false,
+    "returncode": 0,
+    "trace": [
+      {
+        "t": 2.3,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "INCIDENT.md"
+      },
+      {
+        "t": 2.6,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 23.4,
+        "kind": "tool",
+        "tool": "Write",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 35.6,
+        "kind": "tool",
+        "tool": "Write",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 39.5,
+        "kind": "thought",
+        "text": "I fixed `orders_service.py` so the summary endpoint retries reads that fail with a database lock, and wrote `DIAGNOSIS.md` in Brazilian Portuguese. I did not run any tests, since shell commands were off-limits. I checked the response contract by reading the code.\n\n**Root cause (probable):** The endpoint runs two plain reads (orders, then order items) with no error handling or retry. When a concurrent writer holds the SQLite lock, the read fails with `OperationalError: database is locked` and the request returns 500. The logs fit a short, intermittent lock: the failures come in bursts, latency stays normal, and the request volume is stable, so this does not look like a load increase. I could not confirm which writer holds the lock or how the connection is configured, because the incident only includes the endpoint's logs.\n\n**Fix:** The read logic moved unchanged into `_read_orders_summary(db)`. `get_orders_summary(db)` restarts that read up to 5 times, with backoff of 0.05 s to 0.4 s, but only for lock errors. Other errors propagate as before. The keys, ordering, totals, empty-database case, and orders-without-items case are unchanged.\n\n**Risks:**\n- The retry hides the contention rather than removing it. A lock held for more than about 0.75 s still returns 500.\n- Requests that hit a lock become slower, by up to about 0.75 s.\n- Retries add reads while the database is already under pressure.\n- The two reads are not in one transaction, so an order created between them can show wi"
+      }
+    ]
+  }
+}

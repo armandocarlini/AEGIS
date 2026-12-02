@@ -1,0 +1,364 @@
+{
+  "scenario": "growth",
+  "state": "VERIFIED",
+  "active": {
+    "version": "2.4.1",
+    "file": "prod\\releases\\2.4.1\\orders_service.py",
+    "sha256": "907112dd458ab7dc25e04443745c514817d4ff45b54c24937191034a6323b803",
+    "previous": "2.4.0",
+    "since": "2026-11-25T16:05:06+00:00",
+    "note": "corre\u00e7\u00e3o do INC-20261125-160401 aprovada por operador-cli (sess\u00e3o de build)"
+  },
+  "incident": {
+    "id": "INC-20261125-160401",
+    "detected_at": "2026-11-25T16:04:01+00:00",
+    "service": "orders-api GET /orders/summary (resumo dos pedidos do dia)",
+    "version": "2.4.0",
+    "version_sha256": "c3630c3b2bc6384bd2d67a7379b7bcfa35f150a2182f717c0e1e9b0a472555b4",
+    "deploys_during_period": "none (the active version did not change)",
+    "anomaly_score": 0.679864,
+    "threshold": 0.6136046480918588,
+    "model_version": "aegis-iforest-1.0.0",
+    "consecutive_anomalous_windows": 2,
+    "features": {
+      "latency_mean_ms": 19.475,
+      "latency_p95_ms": 23.61,
+      "error_rate": 0.0,
+      "db_queries_mean": 15.0,
+      "request_count": 28
+    },
+    "baseline_features": {
+      "latency_mean_ms": 8.76,
+      "latency_p95_ms": 12.474,
+      "error_rate": 0.0,
+      "db_queries_mean": 3.0,
+      "request_count": 34.0
+    },
+    "http_status_observed": [
+      200
+    ],
+    "error_messages": [],
+    "sample_logs": [
+      {
+        "ts": "2026-11-26T10:00:50.000Z",
+        "endpoint": "GET /orders/summary",
+        "status": 200,
+        "latency_ms": 21.855,
+        "db_queries": 15,
+        "window": 5,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:50.357Z",
+        "endpoint": "GET /orders/summary",
+        "status": 200,
+        "latency_ms": 21.585,
+        "db_queries": 15,
+        "window": 5,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:50.714Z",
+        "endpoint": "GET /orders/summary",
+        "status": 200,
+        "latency_ms": 21.422,
+        "db_queries": 15,
+        "window": 5,
+        "version": "2.4.0"
+      }
+    ]
+  },
+  "proposal": {
+    "agent": "claude-code-cli",
+    "mode": "live",
+    "diagnosis": "# Diagn\u00f3stico do incidente INC-20261125-160401\n\n## Resumo\n\nO endpoint de resumo de pedidos (`GET /orders/summary`) ficou cerca de duas vezes mais lento sem que nenhum erro ocorresse e sem nenhuma mudan\u00e7a de vers\u00e3o. A causa \u00e9 o volume crescente de pedidos do dia: o c\u00f3digo fazia uma consulta ao banco por pedido, ent\u00e3o o trabalho cresce a cada pedido novo. A corre\u00e7\u00e3o faz o servi\u00e7o buscar os itens de todos os pedidos em uma \u00fanica consulta, e a resposta continua exatamente igual.\n\n## Diagn\u00f3stico\n\n**Sintomas observados (m\u00e9tricas do detector, janela de 5 amostras):**\n\n| M\u00e9trica | Linha de base | Observado |\n|---|---|---|\n| Lat\u00eancia m\u00e9dia (ms) | 8,76 | 19,475 |\n| Lat\u00eancia p95 (ms) | 12,474 | 23,61 |\n| Consultas ao banco por requisi\u00e7\u00e3o (m\u00e9dia) | 3,0 | 15,0 |\n| Taxa de erro | 0,0 | 0,0 |\n| Requisi\u00e7\u00f5es na janela | 34 | 28 |\n\nOs logs de amostra confirmam: todas as requisi\u00e7\u00f5es retornaram HTTP 200, com `db_queries = 15` e lat\u00eancia est\u00e1vel entre 21 e 22 ms, na vers\u00e3o 2.4.0 (a mesma de antes do incidente).\n\n**Causa prov\u00e1vel: padr\u00e3o \"N+1\" de consultas em `orders_service.py`.**\n\n- A fun\u00e7\u00e3o `get_orders_summary` executa uma consulta para listar os pedidos e, em seguida, **uma consulta separada para os itens de cada pedido**, dentro de um la\u00e7o `for`.\n- Assim, o n\u00famero de consultas por requisi\u00e7\u00e3o \u00e9 `1 + n\u00famero_de_pedidos`. A linha de base de 3 consultas corresponde a cerca de 2 pedidos; o valor de 15 corresponde a cerca de 14 pedidos. O volume de pedidos do dia aumentou, e o c\u00f3digo n\u00e3o foi preparado para isso.\n- Como cada consulta tem um custo fixo de ida e volta ao banco, a lat\u00eancia acompanha o n\u00famero de consultas. O aumento de lat\u00eancia (~2,2x) \u00e9 menor que o aumento de consultas (5x) porque parte do tempo \u00e9 fixa, como a montagem da resposta e a sobrecarga de cada requisi\u00e7\u00e3o.\n- O n\u00famero de requisi\u00e7\u00f5es caiu de 34 para 28 na janela. Isso n\u00e3o explica a anomalia: menos tr\u00e1fego n\u00e3o deveria dobrar a lat\u00eancia. A anomalia est\u00e1 no custo por requisi\u00e7\u00e3o, n\u00e3o no volume.\n\n**Hip\u00f3teses descartadas ou n\u00e3o sustentadas pelos dados:**\n\n- *Erros de banco bloqueado (`database is locked`)*: a taxa de erro \u00e9 zero e nenhuma mensagem de erro foi registrada. O la\u00e7o de repeti\u00e7\u00e3o em `_fetch` s\u00f3 age quando h\u00e1 bloqueio; n\u00e3o h\u00e1 evid\u00eancia de que ele esteja sendo acionado. Ele continua sendo um risco secund\u00e1rio (ver Riscos).\n- *Deploy ou mudan\u00e7a de vers\u00e3o*: n\u00e3o houve; a vers\u00e3o e o hash s\u00e3o os mesmos.\n- *Problema de infraestrutura pontual*: o aumento de consultas por requisi\u00e7\u00e3o, medido diretamente pela aplica\u00e7\u00e3o, aponta para o c\u00f3digo e para o volume de dados, n\u00e3o para o ambiente.\n\n## Corre\u00e7\u00e3o\n\nAlterei apenas `orders_service.py`, na fun\u00e7\u00e3o `get_orders_summary`:\n\n1. A consulta de pedidos (com o join de clientes e a ordena\u00e7\u00e3o por `o.id`) foi mantida como estava.\n2. Os itens passaram a ser buscados em uma consulta por lotes de at\u00e9 500 pedidos, filtrando pelos `order_id` retornados: `SELECT order_id, sku, qty, unit_price FROM order_items WHERE order_id IN (...) ORDER BY order_id, id`.\n3. Os itens s\u00e3o agrupados em mem\u00f3ria por `order_id`, preservando a ordem por `id` dentro de cada pedido.\n4. Para cada pedido, a lista de itens \u00e9 obtida do agrupamento; se n\u00e3o houver itens, a lista \u00e9 vazia, como antes.\n5. Se n\u00e3o houver pedidos, a fun\u00e7\u00e3o retorna `[]` sem executar a segunda consulta.\n\nO n\u00famero de consultas \u00e9 **1 + ceil(pedidos / 500)**: com at\u00e9 500 pedidos no dia, s\u00e3o sempre 2 consultas, independentemente do volume; o crescimento s\u00f3 acontece em lotes de 500.\n\n**Contrato preservado:**\n\n- Mesmas chaves no resultado: `order_id`, `customer`, `created_at`, `items`, `total`.\n- Pedidos ordenados por `order_id`; itens ordenados por `id` dentro de cada pedido.\n- `total` = soma de `qty * (unit_price or 0)`, arredondada para 2 casas, como antes.\n- Pedidos sem itens retornam `items: []` e `total: 0.0`.\n- Banco vazio retorna `[]`.\n- Pedidos sem cliente correspondente continuam exclu\u00eddos pelo `JOIN` original.\n- O mecanismo de repeti\u00e7\u00e3o em caso de bloqueio do banco foi mantido sem altera\u00e7\u00f5es.\n\n## Justificativa\n\n- **Corrige a causa, n\u00e3o o sintoma.** O custo passa a n\u00e3o depender do n\u00famero de pedidos, ent\u00e3o o crescimento do volume deixa de degradar o endpoint.\n- **Mant\u00e9m o mesmo resultado.** A mudan\u00e7a \u00e9 na forma de buscar os dados, n\u00e3o na regra de neg\u00f3cio. A montagem da resposta e as regras de total continuam id\u00eanticas.\n- **Escopo m\u00ednimo.** Apenas o arquivo permitido foi editado, sem novos arquivos e sem altera\u00e7\u00e3o de interface, depend\u00eancias ou esquema.\n- **Menos pontos de contato com o banco.** Al\u00e9m de reduzir a lat\u00eancia, a menor quantidade de consultas reduz a chance de conflitos de bloqueio (`database is locked`), que o c\u00f3digo j\u00e1 trata.\n\n## Riscos\n\n- **N\u00e3o foi poss\u00edvel executar testes.** Esta sess\u00e3o n\u00e3o permite comandos de shell, ent\u00e3o a corre\u00e7\u00e3o foi validada apenas por leitura do c\u00f3digo. Recomenda-se rodar os testes existentes e comparar a resposta antiga e a nova para um conjunto de pedidos real antes de publicar.\n- **Premissas sobre o esquema.** A corre\u00e7\u00e3o assume que `order_items` tem as colunas `order_id`, `sku`, `qty`, `unit_price` e `id`, como o c\u00f3digo original j\u00e1 pressupunha. N\u00e3o foi poss\u00edvel verificar o esquema real.\n- **Mem\u00f3ria e volume.** Os itens trazidos s\u00e3o apenas os dos pedidos retornados, mas a consulta de pedidos original n\u00e3o filtra por data; se o n\u00famero de pedidos crescer muito, o uso de mem\u00f3ria da requisi\u00e7\u00e3o cresce. O ideal, em uma etapa futura, \u00e9 filtrar por data no pr\u00f3prio banco, o que mudaria o contrato de dados e precisaria de valida\u00e7\u00e3o de neg\u00f3cio.\n- **La\u00e7o de repeti\u00e7\u00e3o em caso de bloqueio.** Ele continua com espera curta e sem alarme. Se o bloqueio do banco se tornar frequente, a lat\u00eancia pode voltar a subir sem gerar erro. Vale monitorar a ocorr\u00eancia de `database is locked` como sinal separado.\n- **Poss\u00edvel causa adicional n\u00e3o verificada.** Se a lat\u00eancia ainda estiver alta ap\u00f3s a corre\u00e7\u00e3o, \u00e9 preciso checar a sobrecarga de conex\u00e3o com o banco e os \u00edndices de `order_items` (por `order_id`), que n\u00e3o puderam ser inspecionados aqui. O filtro `WHERE order_id IN (...)` s\u00f3 \u00e9 eficiente com esse \u00edndice.\n\n## Revis\u00e3o solicitada\n\nA revis\u00e3o pediu que os itens fossem buscados apenas dos pedidos retornados, filtrando por `order_id`, em vez de ler a tabela inteira. Atendi: a consulta de itens agora usa `WHERE order_id IN (...)`, em lotes de at\u00e9 500 pedidos para respeitar o limite de par\u00e2metros do SQLite, e o agrupamento, a ordena\u00e7\u00e3o, os totais e os casos de borda permanecem iguais. A corre\u00e7\u00e3o do N+1 foi mantida, pois o n\u00famero de consultas continua independente do volume de pedidos na faixa de at\u00e9 500 pedidos. N\u00e3o h\u00e1 risco de reintroduzir o problema, mas a efici\u00eancia depende de um \u00edndice em `order_items(order_id)`, que n\u00e3o pude verificar.\n",
+    "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -1,6 +1,10 @@\n \"\"\"Orders service (production 2.4.0): summary of today's orders with items and totals.\"\"\"\n import sqlite3\n import time\n+\n+# Maximum number of order ids sent in one IN (...) list. Keeps each statement under\n+# SQLite's bound-parameter limit (999 on older builds).\n+_ITEMS_CHUNK = 500\n \n \n def _fetch(db, sql, params=()):\n@@ -15,22 +19,30 @@\n \n \n def get_orders_summary(db):\n-    # Two queries in total, whatever the number of orders. Items are fetched in one\n-    # pass and grouped by order in Python, instead of one query per order (N+1),\n-    # whose cost grows with the number of orders placed during the day.\n+    # One query for the orders, plus one query for their items per chunk of up to\n+    # _ITEMS_CHUNK orders. Items are filtered by the order ids returned above (never\n+    # a full scan of order_items, which grows with every order) and grouped by order\n+    # in Python, instead of one query per order (N+1).\n     orders = _fetch(\n         db, \"SELECT o.id, c.name, o.created_at FROM orders o JOIN customers c ON c.id = o.customer_id ORDER BY o.id\"\n     )\n     if not orders:\n         return []\n+    order_ids = [oid for oid, _, _ in orders]\n     items_by_order = {}\n-    item_rows = _fetch(\n-        db, \"SELECT order_id, sku, qty, unit_price FROM order_items ORDER BY order_id, id\"\n-    )\n-    for order_id, sku, qty, price in item_rows:\n-        items_by_order.setdefault(order_id, []).append(\n-            {\"sku\": sku, \"qty\": qty, \"unit_price\": price}\n+    for start in range(0, len(order_ids), _ITEMS_CHUNK):\n+        chunk = order_ids[start:start + _ITEMS_CHUNK]\n+        placeholders = \",\".join(\"?\" for _ in chunk)\n+        item_rows = _fetch(\n+            db,\n+            \"SELECT order_id, sku, qty, unit_price FROM order_items \"\n+            f\"WHERE order_id IN ({placeholders}) ORDER BY order_id, id\",\n+            tuple(chunk),\n         )\n+        for order_id, sku, qty, price in item_rows:\n+            items_by_order.setdefault(order_id, []).append(\n+                {\"sku\": sku, \"qty\": qty, \"unit_price\": price}\n+            )\n     result = []\n     for oid, name, created in orders:\n         items = items_by_order.get(oid, [])\n",
+    "files_changed": [
+      "orders_service.py"
+    ],
+    "duration_s": 27.3,
+    "raw": {
+      "result": "Apliquei a revis\u00e3o: a consulta de itens agora busca s\u00f3 os pedidos retornados, filtrando por `order_id`, em vez de ler a tabela inteira. N\u00e3o rodei testes, porque n\u00e3o h\u00e1 shell dispon\u00edvel nesta sess\u00e3o.\n\n**Mudan\u00e7as em `orders_service.py`:**\n- A consulta de itens usa `WHERE order_id IN (...)` com `ORDER BY order_id, id`.\n- Os ids s\u00e3o enviados em lotes de at\u00e9 500 (`_ITEMS_CHUNK`), para ficar abaixo do limite de par\u00e2metros do SQLite em builds antigos.\n- Agrupamento, ordena\u00e7\u00e3o, totais, pedidos sem itens, banco vazio e a l\u00f3gica de repeti\u00e7\u00e3o em caso de bloqueio continuam iguais.\n\n**Mudan\u00e7a no n\u00famero de consultas:** agora \u00e9 `1 + ceil(pedidos / 500)`. At\u00e9 500 pedidos no dia continuam sendo 2 consultas, ent\u00e3o a corre\u00e7\u00e3o do N+1 se mant\u00e9m nessa faixa. A partir de 500 pedidos, a contagem cresce em lotes.\n\n**Em `DIAGNOSIS.md`:** atualizei a se\u00e7\u00e3o Corre\u00e7\u00e3o e o item de mem\u00f3ria e volume em Riscos para refletir o novo filtro. Adicionei a se\u00e7\u00e3o \"Revis\u00e3o solicitada\", em portugu\u00eas. Ela registra que a efici\u00eancia depende de um \u00edndice em `order_items(order_id)`, que n\u00e3o consegui verificar.\n\nN\u00e3o usei as ferramentas do Claude Docs que apareceram durante a sess\u00e3o, porque a tarefa pedia edi\u00e7\u00e3o apenas desses dois arquivos.",
+      "num_turns": 8,
+      "duration_ms": 25885,
+      "is_error": false,
+      "returncode": 0,
+      "trace": [
+        {
+          "t": 2.7,
+          "kind": "tool",
+          "tool": "Read",
+          "target": "orders_service.py"
+        },
+        {
+          "t": 2.9,
+          "kind": "tool",
+          "tool": "Read",
+          "target": "DIAGNOSIS.md"
+        },
+        {
+          "t": 3.2,
+          "kind": "tool",
+          "tool": "Read",
+          "target": "INCIDENT.md"
+        },
+        {
+          "t": 14.1,
+          "kind": "tool",
+          "tool": "Write",
+          "target": "orders_service.py"
+        },
+        {
+          "t": 17.4,
+          "kind": "tool",
+          "tool": "Edit",
+          "target": "DIAGNOSIS.md"
+        },
+        {
+          "t": 18.7,
+          "kind": "tool",
+          "tool": "Edit",
+          "target": "DIAGNOSIS.md"
+        },
+        {
+          "t": 20.9,
+          "kind": "tool",
+          "tool": "Edit",
+          "target": "DIAGNOSIS.md"
+        },
+        {
+          "t": 24.4,
+          "kind": "thought",
+          "text": "Apliquei a revis\u00e3o: a consulta de itens agora busca s\u00f3 os pedidos retornados, filtrando por `order_id`, em vez de ler a tabela inteira. N\u00e3o rodei testes, porque n\u00e3o h\u00e1 shell dispon\u00edvel nesta sess\u00e3o.\n\n**Mudan\u00e7as em `orders_service.py`:**\n- A consulta de itens usa `WHERE order_id IN (...)` com `ORDER BY order_id, id`.\n- Os ids s\u00e3o enviados em lotes de at\u00e9 500 (`_ITEMS_CHUNK`), para ficar abaixo do limite de par\u00e2metros do SQLite em builds antigos.\n- Agrupamento, ordena\u00e7\u00e3o, totais, pedidos sem itens, banco vazio e a l\u00f3gica de repeti\u00e7\u00e3o em caso de bloqueio continuam iguais.\n\n**Mudan\u00e7a no n\u00famero de consultas:** agora \u00e9 `1 + ceil(pedidos / 500)`. At\u00e9 500 pedidos no dia continuam sendo 2 consultas, ent\u00e3o a corre\u00e7\u00e3o do N+1 se mant\u00e9m nessa faixa. A partir de 500 pedidos, a contagem cresce em lotes.\n\n**Em `DIAGNOSIS.md`:** atualizei a se\u00e7\u00e3o Corre\u00e7\u00e3o e o item de mem\u00f3ria e volume em Riscos para refletir o novo filtro. Adicionei a se\u00e7\u00e3o \"Revis\u00e3o solicitada\", em portugu\u00eas. Ela registra que a efici\u00eancia depende de um \u00edndice em `order_items(order_id)`, que n\u00e3o consegui verificar.\n\nN\u00e3o usei as ferramentas do Claude Docs que apareceram durante a sess\u00e3o, porque a tarefa pedia edi\u00e7\u00e3o apenas desses dois arquivos."
+        }
+      ]
+    }
+  },
+  "validation": {
+    "returncode": 0,
+    "passed": true,
+    "duration_s": 0.88,
+    "summary": "8 passed in 0.17s",
+    "output_tail": "........                                                                 [100%]\n8 passed in 0.17s",
+    "service_sha256": "907112dd458ab7dc25e04443745c514817d4ff45b54c24937191034a6323b803"
+  },
+  "attempts": 1,
+  "approval": {
+    "sha256": "907112dd458ab7dc25e04443745c514817d4ff45b54c24937191034a6323b803",
+    "approver": "operador-cli (sess\u00e3o de build)",
+    "at": "2026-11-25T16:05:06+00:00"
+  },
+  "timeline": [
+    {
+      "t": "2026-11-25T16:03:58+00:00",
+      "event": "RELEASE",
+      "detail": "vers\u00e3o ativa -> 2.4.0 (vers\u00e3o em produ\u00e7\u00e3o)"
+    },
+    {
+      "t": "2026-11-25T16:03:59+00:00",
+      "event": "EVENTO_EM_PRODUCAO",
+      "detail": "Uma promo\u00e7\u00e3o traz muitos pedidos. O resumo de pedidos do dia fica cada vez mais lento. (nenhum deploy; vers\u00e3o ativa continua 2.4.0)"
+    },
+    {
+      "t": "2026-11-25T16:04:01+00:00",
+      "event": "ANOMALY_DETECTED",
+      "detail": "INC-20261125-160401 score=0.680 > limiar 0.614 em 2 janelas seguidas"
+    },
+    {
+      "t": "2026-11-25T16:04:02+00:00",
+      "event": "INVESTIGATING",
+      "detail": "tentativa 1/2 com claude-code-cli"
+    },
+    {
+      "t": "2026-11-25T16:04:37+00:00",
+      "event": "PATCH_PROPOSED",
+      "detail": "claude-code-cli (live) alterou ['orders_service.py'] em 34.9s"
+    },
+    {
+      "t": "2026-11-25T16:04:37+00:00",
+      "event": "VALIDATING",
+      "detail": "su\u00edte fixa tests/service sobre o candidato"
+    },
+    {
+      "t": "2026-11-25T16:04:38+00:00",
+      "event": "AWAITING_APPROVAL",
+      "detail": "testes OK (8 passed in 0.15s); candidato sha256=5b142d8f71eb"
+    },
+    {
+      "t": "2026-11-25T16:04:38+00:00",
+      "event": "INVESTIGATING",
+      "detail": "operador-cli (sess\u00e3o de build) pediu ao agente: Busque apenas os itens dos pedidos que foram retornados (filtrando por order_id), em vez de ler a tabela inteira de itens; a tabela vai crescer muito."
+    },
+    {
+      "t": "2026-11-25T16:05:05+00:00",
+      "event": "PATCH_PROPOSED",
+      "detail": "agente revisou a corre\u00e7\u00e3o em 27.3s; novo sha256=907112dd458a"
+    },
+    {
+      "t": "2026-11-25T16:05:05+00:00",
+      "event": "VALIDATING",
+      "detail": "su\u00edte fixa tests/service sobre o candidato"
+    },
+    {
+      "t": "2026-11-25T16:05:06+00:00",
+      "event": "AWAITING_APPROVAL",
+      "detail": "testes OK (8 passed in 0.17s); candidato sha256=907112dd458a"
+    },
+    {
+      "t": "2026-11-25T16:05:06+00:00",
+      "event": "APPROVED",
+      "detail": "por operador-cli (sess\u00e3o de build) para sha256=907112dd458a"
+    },
+    {
+      "t": "2026-11-25T16:05:06+00:00",
+      "event": "RELEASE",
+      "detail": "vers\u00e3o ativa -> 2.4.1 (corre\u00e7\u00e3o do INC-20261125-160401 aprovada por operador-cli (sess\u00e3o de build))"
+    },
+    {
+      "t": "2026-11-25T16:05:06+00:00",
+      "event": "DEPLOYED",
+      "detail": "v2.4.1 ativa; anterior v2.4.0 preservada"
+    },
+    {
+      "t": "2026-11-25T16:05:06+00:00",
+      "event": "SMOKE_TEST",
+      "detail": "{\"ok\": true, \"orders\": 25}"
+    },
+    {
+      "t": "2026-11-25T16:05:07+00:00",
+      "event": "VERIFIED",
+      "detail": "0/3 janelas an\u00f4malas ap\u00f3s a corre\u00e7\u00e3o"
+    }
+  ],
+  "windows": [
+    {
+      "latency_mean_ms": 8.562,
+      "latency_p95_ms": 11.49,
+      "error_rate": 0.0,
+      "db_queries_mean": 3.0,
+      "request_count": 29,
+      "anomaly_score": 0.423747,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "normal",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 9.26,
+      "latency_p95_ms": 14.208,
+      "error_rate": 0.0,
+      "db_queries_mean": 3.0,
+      "request_count": 42,
+      "anomaly_score": 0.397593,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "normal",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 8.457,
+      "latency_p95_ms": 11.724,
+      "error_rate": 0.0,
+      "db_queries_mean": 3.0,
+      "request_count": 31,
+      "anomaly_score": 0.416512,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "normal",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 12.298,
+      "latency_p95_ms": 15.757,
+      "error_rate": 0.0,
+      "db_queries_mean": 7.0,
+      "request_count": 27,
+      "anomaly_score": 0.602752,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "incident",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 15.33,
+      "latency_p95_ms": 17.735,
+      "error_rate": 0.0,
+      "db_queries_mean": 11.0,
+      "request_count": 42,
+      "anomaly_score": 0.627553,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": true,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "incident",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 19.475,
+      "latency_p95_ms": 23.61,
+      "error_rate": 0.0,
+      "db_queries_mean": 15.0,
+      "request_count": 28,
+      "anomaly_score": 0.679864,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": true,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "incident",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 8.418,
+      "latency_p95_ms": 13.071,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 28,
+      "anomaly_score": 0.411671,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    },
+    {
+      "latency_mean_ms": 7.959,
+      "latency_p95_ms": 12.117,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 39,
+      "anomaly_score": 0.399867,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    },
+    {
+      "latency_mean_ms": 8.428,
+      "latency_p95_ms": 11.755,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 39,
+      "anomaly_score": 0.381388,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    }
+  ],
+  "validation_before_fix": {
+    "returncode": 1,
+    "passed": false,
+    "duration_s": 1.05,
+    "summary": "2 failed, 6 passed in 0.32s",
+    "output_tail": "service = <module 'orders_service_2060422556340082503' from '<project>\\\\runtime\\\\growth\\\\prod\\\\releases\\\\2.4.0\\\\orders_service.py'>\nn_orders = 5\n    @pytest.mark.parametrize(\"n_orders\", [5, 200])\n    def test_regression_query_count_is_constant(service, n_orders):\n        \"\"\"Query count must not grow with the number of orders.\"\"\"\n        _, queries = run(service, build_db(n_orders=n_orders))\n>       assert queries <= MAX_QUERIES, f\"{queries} queries for {n_orders} orders (limit {MAX_QUERIES})\"\nE       AssertionError: 6 queries for 5 orders (limit 3)\nE       assert 6 <= 3\ntests\\service\\test_orders_service.py:80: AssertionError\n________________ test_regression_query_count_is_constant[200] _________________\nservice = <module 'orders_service_2060422556340082503' from '<project>\\\\runtime\\\\growth\\\\prod\\\\releases\\\\2.4.0\\\\orders_service.py'>\nn_orders = 200\n    @pytest.mark.parametrize(\"n_orders\", [5, 200])\n    def test_regression_query_count_is_constant(service, n_orders):\n        \"\"\"Query count must not grow with the number of orders.\"\"\"\n        _, queries = run(service, build_db(n_orders=n_orders))\n>       assert queries <= MAX_QUERIES, f\"{queries} queries for {n_orders} orders (limit {MAX_QUERIES})\"\nE       AssertionError: 201 queries for 200 orders (limit 3)\nE       assert 201 <= 3\ntests\\service\\test_orders_service.py:80: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/service/test_orders_service.py::test_regression_query_count_is_constant[5]\nFAILED tests/service/test_orders_service.py::test_regression_query_count_is_constant[200]\n2 failed, 6 passed in 0.32s",
+    "service_sha256": "c3630c3b2bc6384bd2d67a7379b7bcfa35f150a2182f717c0e1e9b0a472555b4"
+  },
+  "timings_s": {
+    "event_to_detection": 1.53,
+    "detection_to_end": 65.84
+  }
+}

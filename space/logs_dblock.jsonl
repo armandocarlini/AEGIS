@@ -1,0 +1,343 @@
+{"ts": "2026-11-26T10:00:00.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.883, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:00.232Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.113, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:00.465Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.257, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:00.697Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.13, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:00.930Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.249, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:01.162Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.143, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:01.395Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.128, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:01.627Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.161, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:01.860Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.857, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:02.093Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.272, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:02.325Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.637, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:02.558Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.023, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:02.790Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.497, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:03.023Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.2, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:03.255Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.804, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:03.488Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.708, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:03.720Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.218, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:03.953Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.637, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:04.186Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.948, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:04.418Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.758, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:04.651Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.83, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:04.883Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.387, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:05.116Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.175, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:05.348Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.632, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:05.581Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.721, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:05.813Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.076, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:06.046Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.384, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:06.279Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.033, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:06.511Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.641, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:06.744Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.478, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:06.976Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.303, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:07.209Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.91, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:07.441Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.576, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:07.674Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.657, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:07.906Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.072, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:08.139Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.281, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:08.372Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.079, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:08.604Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.912, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:08.837Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.792, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:09.069Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.276, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:09.302Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.895, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:09.534Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.927, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:09.767Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.471, "db_queries": 2, "window": 0, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:10.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.037, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:10.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.604, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:10.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.983, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:10.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.575, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:11.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.668, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:11.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.92, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:11.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.543, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:11.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.437, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:12.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.601, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:12.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.566, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:12.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.312, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:12.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.853, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:13.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.048, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:13.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.72, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:13.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.931, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:13.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.868, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:14.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.326, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:14.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.222, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:14.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.682, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:14.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.2, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:15.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.768, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:15.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 12.662, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:15.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.537, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:15.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.619, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:16.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.319, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:16.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.324, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:16.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.886, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:16.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.807, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:17.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.191, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:17.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.2, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:17.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.423, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:17.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.33, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:18.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.924, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:18.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.282, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:18.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.617, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:18.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.771, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:19.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.664, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:19.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.918, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:19.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.813, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:19.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.407, "db_queries": 2, "window": 1, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:20.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.476, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:20.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.024, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:20.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.252, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:21.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.194, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:21.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.959, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:21.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.898, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:22.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.602, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:22.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.837, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:22.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.361, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:23.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.994, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:23.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.272, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:23.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.718, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:24.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.329, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:24.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.925, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:24.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.449, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:25.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.647, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:25.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.978, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:25.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.564, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:26.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.073, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:26.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.149, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:26.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.933, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:27.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.757, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:27.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.958, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:27.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.726, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:28.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.023, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:28.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.644, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:28.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.058, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:29.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.828, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:29.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.991, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:29.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.798, "db_queries": 2, "window": 2, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:30.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.874, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:30.357Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.872, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:30.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.588, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:31.071Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.87, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:31.428Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 13.901, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:31.785Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.337, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:32.142Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.145, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:32.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.168, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:32.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.393, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:33.214Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.34, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:33.571Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.216, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:33.928Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.672, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:34.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.912, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:34.642Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.162, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:35.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.724, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:35.357Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.114, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:35.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.045, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:36.071Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.123, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:36.428Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.648, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:36.785Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.841, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:37.142Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.473, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:37.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.515, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:37.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 13.116, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:38.214Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.923, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:38.571Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.887, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:38.928Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.921, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:39.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.36, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:39.642Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.083, "db_queries": 2, "window": 3, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:40.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.796, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:40.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.326, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:40.571Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.872, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:40.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.92, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:41.142Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.06, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:41.428Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.879, "db_queries": 1, "error": "OperationalError: database is locked", "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:41.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.333, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:42.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.272, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:42.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.452, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:42.571Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.767, "db_queries": 1, "error": "OperationalError: database is locked", "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:42.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.84, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:43.142Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.086, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:43.428Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.97, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:43.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.997, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:44.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.436, "db_queries": 2, "error": "OperationalError: database is locked", "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:44.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 12.232, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:44.571Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.271, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:44.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.535, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:45.142Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.607, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:45.428Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.4, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:45.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.798, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:46.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.387, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:46.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.443, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:46.571Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.873, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:46.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.665, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:47.142Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.54, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:47.428Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 9.102, "db_queries": 1, "error": "OperationalError: database is locked", "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:47.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.876, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:48.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.183, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:48.285Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.961, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:48.571Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.262, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:48.857Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.233, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:49.142Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.708, "db_queries": 1, "error": "OperationalError: database is locked", "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:49.428Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.644, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:49.714Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.551, "db_queries": 2, "window": 4, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:50.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.576, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:50.294Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.446, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:50.588Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.325, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:50.882Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.91, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:51.176Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.437, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:51.470Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.056, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:51.764Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.468, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:52.058Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 9.124, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:52.352Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.909, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:52.647Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.775, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:52.941Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.846, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:53.235Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.045, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:53.529Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.649, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:53.823Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.297, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:54.117Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 10.517, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:54.411Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.456, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:54.705Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 10.021, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:55.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 10.199, "db_queries": 2, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:55.294Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.997, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:55.588Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.555, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:55.882Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.107, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:56.176Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.413, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:56.470Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.011, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:56.764Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.591, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:57.058Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.691, "db_queries": 2, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:57.352Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 9.243, "db_queries": 2, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:57.647Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.051, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:57.941Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.158, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:58.235Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.754, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:58.529Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.184, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:58.823Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.97, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:59.117Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.515, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:59.411Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.963, "db_queries": 1, "error": "OperationalError: database is locked", "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:00:59.705Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.78, "db_queries": 2, "window": 5, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:00.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.85, "db_queries": 1, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:00.312Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.045, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:00.625Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.475, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:00.937Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.788, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:01.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.65, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:01.562Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.625, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:01.875Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.214, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:02.187Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 9.391, "db_queries": 2, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:02.500Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.734, "db_queries": 2, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:02.812Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.14, "db_queries": 1, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:03.125Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.013, "db_queries": 1, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:03.437Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.133, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:03.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.406, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:04.062Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.911, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:04.375Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.169, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:04.687Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.26, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:05.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.807, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:05.312Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.401, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:05.625Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.119, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:05.937Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.415, "db_queries": 1, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:06.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.862, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:06.562Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 13.259, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:06.875Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.265, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:07.187Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.296, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:07.500Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 7.297, "db_queries": 1, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:07.812Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.44, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:08.125Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.903, "db_queries": 1, "error": "OperationalError: database is locked", "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:08.437Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.595, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:08.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.788, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:09.062Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.364, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:09.375Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.634, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:09.687Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.826, "db_queries": 2, "window": 6, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:10.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.868, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:10.277Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.712, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:10.555Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 11.597, "db_queries": 2, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:10.833Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 9.561, "db_queries": 2, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:11.111Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.811, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:11.388Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.396, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:11.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.271, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:11.944Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 11.075, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:12.222Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.152, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:12.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.874, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:12.777Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.506, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:13.055Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.21, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:13.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.028, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:13.611Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.931, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:13.888Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 12.242, "db_queries": 1, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:14.166Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.138, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:14.444Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.832, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:14.722Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.011, "db_queries": 2, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:15.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.828, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:15.277Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 7.15, "db_queries": 1, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:15.555Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.271, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:15.833Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 9.16, "db_queries": 1, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:16.111Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 7.227, "db_queries": 2, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:16.388Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.278, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:16.666Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.652, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:16.944Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.595, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:17.222Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.033, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:17.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.042, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:17.777Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.912, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:18.055Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.36, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:18.333Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.175, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:18.611Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.74, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:18.888Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.459, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:19.166Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.397, "db_queries": 2, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:19.444Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.884, "db_queries": 2, "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:19.722Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 4.644, "db_queries": 2, "error": "OperationalError: database is locked", "window": 7, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:20.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.633, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:20.250Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.656, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:20.500Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 7.803, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:20.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.485, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:21.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.413, "db_queries": 2, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:21.250Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.644, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:21.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.902, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:21.750Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 11.053, "db_queries": 2, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:22.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 15.807, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:22.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.393, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:22.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.28, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:22.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.147, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:23.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.436, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:23.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.493, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:23.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.801, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:23.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.535, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:24.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.592, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:24.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.406, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:24.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.22, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:24.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 13.486, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:25.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 7.218, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:25.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.966, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:25.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.358, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:25.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.24, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:26.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.808, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:26.250Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 6.491, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:26.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.242, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:26.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.885, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:27.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.277, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:27.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.41, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:27.500Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.359, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:27.750Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.152, "db_queries": 2, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:28.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.641, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:28.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.718, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:28.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.545, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:28.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.903, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:29.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.924, "db_queries": 1, "error": "OperationalError: database is locked", "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:29.250Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.09, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:29.500Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.014, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:29.750Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.488, "db_queries": 2, "window": 8, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:30.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.897, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:30.400Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.628, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:30.800Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.907, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:31.200Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.927, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:31.600Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.989, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:32.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.756, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:32.400Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 7.935, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:32.800Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.503, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:33.200Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.186, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:33.600Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.337, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:34.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 9.083, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:34.400Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 14.437, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:34.800Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.39, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:35.200Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 5.261, "db_queries": 1, "error": "OperationalError: database is locked", "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:35.600Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.374, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:36.000Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 8.338, "db_queries": 1, "error": "OperationalError: database is locked", "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:36.400Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.381, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:36.800Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 10.603, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:37.200Z", "endpoint": "GET /orders/summary", "status": 500, "latency_ms": 7.925, "db_queries": 2, "error": "OperationalError: database is locked", "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:37.600Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.13, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:38.000Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.675, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:38.400Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 6.424, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:38.800Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 4.702, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:39.200Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 5.122, "db_queries": 2, "window": 9, "version": "2.4.0"}
+{"ts": "2026-11-26T10:01:39.600Z", "endpoint": "GET /orders/summary", "status": 200, "latency_ms": 8.062, "db_queries": 2, "window": 9, "version": "2.4.0"}

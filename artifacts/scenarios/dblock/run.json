@@ -1,0 +1,393 @@
+{
+  "scenario": "dblock",
+  "state": "VERIFIED",
+  "active": {
+    "version": "2.4.1",
+    "file": "prod\\releases\\2.4.1\\orders_service.py",
+    "sha256": "a6e6cc97d3b389ab24660936b2d28c2db8602c542a14fcfe52841f4bc2da5ada",
+    "previous": "2.4.0",
+    "since": "2026-11-25T16:14:06+00:00",
+    "note": "corre\u00e7\u00e3o do INC-20261125-161402 aprovada por operador-cli (sess\u00e3o de build)"
+  },
+  "incident": {
+    "id": "INC-20261125-161402",
+    "detected_at": "2026-11-25T16:14:02+00:00",
+    "service": "orders-api GET /orders/summary (resumo dos pedidos do dia)",
+    "version": "2.4.0",
+    "version_sha256": "5febf321ad5e86047bbc51eb2185f646974e1dbab4776e890f197d6fda9d1665",
+    "deploys_during_period": "none (the active version did not change)",
+    "anomaly_score": 0.613954,
+    "threshold": 0.6136046480918588,
+    "model_version": "aegis-iforest-1.0.0",
+    "consecutive_anomalous_windows": 2,
+    "features": {
+      "latency_mean_ms": 8.714,
+      "latency_p95_ms": 13.195,
+      "error_rate": 0.25,
+      "db_queries_mean": 1.906,
+      "request_count": 32
+    },
+    "baseline_features": {
+      "latency_mean_ms": 8.393,
+      "latency_p95_ms": 12.839,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 34.0
+    },
+    "http_status_observed": [
+      200,
+      500
+    ],
+    "error_messages": [
+      "OperationalError: database is locked"
+    ],
+    "sample_logs": [
+      {
+        "ts": "2026-11-26T10:00:40.000Z",
+        "endpoint": "GET /orders/summary",
+        "status": 500,
+        "latency_ms": 9.236,
+        "db_queries": 2,
+        "error": "OperationalError: database is locked",
+        "window": 4,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:41.250Z",
+        "endpoint": "GET /orders/summary",
+        "status": 500,
+        "latency_ms": 7.753,
+        "db_queries": 2,
+        "error": "OperationalError: database is locked",
+        "window": 4,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:44.062Z",
+        "endpoint": "GET /orders/summary",
+        "status": 500,
+        "latency_ms": 12.045,
+        "db_queries": 2,
+        "error": "OperationalError: database is locked",
+        "window": 4,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:40.312Z",
+        "endpoint": "GET /orders/summary",
+        "status": 200,
+        "latency_ms": 10.804,
+        "db_queries": 2,
+        "window": 4,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:40.625Z",
+        "endpoint": "GET /orders/summary",
+        "status": 200,
+        "latency_ms": 8.258,
+        "db_queries": 2,
+        "window": 4,
+        "version": "2.4.0"
+      },
+      {
+        "ts": "2026-11-26T10:00:40.937Z",
+        "endpoint": "GET /orders/summary",
+        "status": 200,
+        "latency_ms": 5.209,
+        "db_queries": 2,
+        "window": 4,
+        "version": "2.4.0"
+      }
+    ]
+  },
+  "proposal": {
+    "agent": "replay-of-claude-code-cli",
+    "mode": "replay",
+    "diagnosis": "# Diagn\u00f3stico do incidente INC-20261125-160608\n\n## Resumo\n\nO endpoint de resumo de pedidos (`GET /orders/summary`) come\u00e7ou a falhar em cerca de metade das requisi\u00e7\u00f5es, com erro de \"banco de dados bloqueado\", sem nenhuma mudan\u00e7a de vers\u00e3o no sistema. A causa prov\u00e1vel \u00e9 uma disputa moment\u00e2nea pelo banco: outro processo estava gravando e o endpoint n\u00e3o tentava de novo quando encontrava o bloqueio. Foi feita uma corre\u00e7\u00e3o no pr\u00f3prio servi\u00e7o que repete a leitura por alguns instantes antes de desistir.\n\n## Diagn\u00f3stico\n\n- **Sintoma:** taxa de erro de 0,5625 (18 de 32 requisi\u00e7\u00f5es) contra 0,0 na linha de base. Os status observados foram 200 e 500, e a \u00fanica mensagem de erro foi `OperationalError: database is locked`.\n- **Padr\u00e3o no tempo:** os erros aparecem em rajada (tr\u00eas falhas no mesmo instante, 10:00:40), o que indica um bloqueio curto e intermitente, n\u00e3o uma falha permanente.\n- **Lat\u00eancia normal:** a lat\u00eancia m\u00e9dia (7,9 ms) e o p95 (10,3 ms) ficaram pr\u00f3ximos da linha de base. As falhas s\u00e3o r\u00e1pidas, o que sugere que o erro \u00e9 devolvido de imediato ao encontrar o bloqueio, e n\u00e3o depois de uma espera longa.\n- **N\u00famero de consultas:** nas requisi\u00e7\u00f5es com erro, `db_queries` caiu para 1 ou 2 (m\u00e9dia de 1,625 contra 2,0 na linha de base). Ou seja, a primeira consulta (pedidos) passou e a segunda (itens) falhou, ou a falha ocorreu logo no in\u00edcio da segunda.\n- **C\u00f3digo (`orders_service.py`, vers\u00e3o 2.4.0):** a fun\u00e7\u00e3o executa duas consultas de leitura separadas, sem nenhuma tratativa de erro e sem nova tentativa. Quando qualquer uma delas recebe `database is locked`, a exce\u00e7\u00e3o sobe direto e a requisi\u00e7\u00e3o vira 500.\n- **Carga:** o volume de requisi\u00e7\u00f5es ficou est\u00e1vel (32 contra 34 na linha de base), ent\u00e3o a mudan\u00e7a n\u00e3o parece ser de aumento de uso. A hip\u00f3tese mais prov\u00e1vel \u00e9 que um processo de escrita (grava\u00e7\u00e3o de pedidos, por exemplo) passou a segurar o bloqueio do banco por instantes, e a leitura caiu nesse intervalo.\n\n**Limita\u00e7\u00f5es:** n\u00e3o tive acesso \u00e0 configura\u00e7\u00e3o do banco (modo de journal, tempo de espera configurado na conex\u00e3o), ao c\u00f3digo dos processos que escrevem no banco nem aos logs completos de produ\u00e7\u00e3o. Por isso, a causa exata da conten\u00e7\u00e3o n\u00e3o est\u00e1 confirmada. O diagn\u00f3stico se baseia no relat\u00f3rio do detector, nos logs de exemplo e na leitura do c\u00f3digo.\n\n## Corre\u00e7\u00e3o\n\nAlterei apenas o arquivo `orders_service.py`:\n\n1. A l\u00f3gica de leitura foi movida para a fun\u00e7\u00e3o interna `_read_orders_summary(db)`, sem nenhuma mudan\u00e7a nas consultas SQL nem na montagem da resposta.\n2. A fun\u00e7\u00e3o p\u00fablica `get_orders_summary(db)` chama essa leitura e, se a exce\u00e7\u00e3o for de bloqueio do banco (`database is locked`, `database table is locked` ou `database is busy`), repete a leitura do in\u00edcio. Pode haver at\u00e9 5 tentativas, com esperas de 5 ms, 10 ms, 20 ms e 15 ms entre elas. O tempo total de espera por requisi\u00e7\u00e3o \u00e9 limitado a 50 ms.\n3. Cada tentativa bloqueada registra um aviso no log (`logger.warning`), com o n\u00famero da tentativa e a mensagem do banco.\n4. Qualquer outro erro \u00e9 propagado sem altera\u00e7\u00e3o, e a \u00faltima tentativa com bloqueio tamb\u00e9m \u00e9 propagada.\n\nO contrato da resposta foi mantido: as mesmas chaves (`order_id`, `customer`, `created_at`, `items`, `total`), pedidos ordenados por id, itens ordenados por id dentro de cada pedido, o mesmo c\u00e1lculo de total (com `unit_price` nulo tratado como zero, e `round(..., 2)`), lista vazia quando n\u00e3o h\u00e1 pedidos, e `items: []` com total zero para pedidos sem itens.\n\n## Justificativa\n\n- **Por que repetir a leitura:** o erro \u00e9 transit\u00f3rio (o bloqueio some quando a escrita termina). Repetir a opera\u00e7\u00e3o depois de uma pequena espera resolve a maior parte dessas falhas sem mudar o que o cliente recebe.\n- **Por que a leitura inteira \u00e9 repetida:** as duas consultas s\u00e3o de leitura e n\u00e3o alteram nada, ent\u00e3o recome\u00e7ar do zero \u00e9 seguro e n\u00e3o gera dados duplicados nem inconsistentes.\n- **Por que a espera \u00e9 curta:** o endpoint \u00e9 s\u00edncrono e a lat\u00eancia normal \u00e9 de poucos milissegundos. Com o or\u00e7amento de 50 ms, o impacto de cada requisi\u00e7\u00e3o bloqueada sobre a lat\u00eancia fica limitado, sem deixar a falha sem tratamento.\n- **Por que n\u00e3o mexer em outros pontos:** o c\u00f3digo de escrita, a configura\u00e7\u00e3o do banco e a estrutura da resposta est\u00e3o fora do escopo permitido (s\u00f3 `orders_service.py`) e n\u00e3o foram a causa identificada. Al\u00e9m disso, o objeto `db` s\u00f3 oferece `execute`, ent\u00e3o n\u00e3o \u00e9 poss\u00edvel alterar configura\u00e7\u00f5es da conex\u00e3o (como o tempo de espera do bloqueio) por aqui.\n- **Verifica\u00e7\u00e3o:** n\u00e3o executei testes nem comandos de shell, conforme as instru\u00e7\u00f5es. A verifica\u00e7\u00e3o de que o contrato foi preservado foi feita pela leitura do c\u00f3digo.\n\n## Riscos\n\n- **A corre\u00e7\u00e3o mascara, mas n\u00e3o elimina, a conten\u00e7\u00e3o.** Se o bloqueio durar mais de cerca de 50 ms de espera acumulada, a requisi\u00e7\u00e3o ainda falha com 500. Se a escrita ficar travada por mais tempo, a corre\u00e7\u00e3o n\u00e3o resolve.\n- **Janela de toler\u00e2ncia menor:** com o limite de 50 ms, a corre\u00e7\u00e3o cobre apenas bloqueios muito curtos. Se as escritas normalmente seguram o bloqueio por mais tempo, o efeito sobre a taxa de erro ser\u00e1 pequeno. Os avisos no log permitem medir isso.\n- **Aumento de lat\u00eancia nas falhas:** requisi\u00e7\u00f5es que encontram bloqueio ficam at\u00e9 cerca de 50 ms mais lentas. Isso ainda pode aparecer como sinal no p95, mas com impacto bem menor do que a vers\u00e3o anterior (at\u00e9 0,75 s).\n- **Carga extra durante conten\u00e7\u00e3o:** as novas tentativas aumentam a quantidade de leituras justamente quando o banco est\u00e1 sob press\u00e3o. O or\u00e7amento de 50 ms limita esse efeito, mas com muitas requisi\u00e7\u00f5es simult\u00e2neas ele ainda pode contribuir para a conten\u00e7\u00e3o.\n- **Poss\u00edvel inconsist\u00eancia entre as duas consultas:** as consultas de pedidos e de itens n\u00e3o rodam dentro de uma mesma transa\u00e7\u00e3o. Um pedido criado entre as duas pode aparecer sem itens na resposta. Esse comportamento j\u00e1 existia na vers\u00e3o 2.4.0 e n\u00e3o foi alterado.\n- **Recomenda\u00e7\u00f5es para acompanhamento:** verificar no banco o modo de journal (por exemplo, WAL) e o tempo de espera configurado nas conex\u00f5es; identificar qual processo de escrita segura o bloqueio e por quanto tempo; e, se a causa for confirmada, tratar a conten\u00e7\u00e3o na origem (escritas mais curtas, transa\u00e7\u00f5es menores ou leitura em r\u00e9plica). Acompanhar os avisos de banco travado no log para medir a dura\u00e7\u00e3o real dos bloqueios e decidir se o or\u00e7amento de 50 ms \u00e9 suficiente.\n\n## Revis\u00e3o solicitada\n\nO revisor pediu que o tempo total de espera das novas tentativas fosse limitado a no m\u00e1ximo 50 ms e que um aviso fosse registrado no log quando o banco estiver travado. Por isso, o backoff passou a usar esperas de 5 ms, 10 ms, 20 ms e 15 ms (o \u00faltimo intervalo \u00e9 truncado para respeitar o or\u00e7amento), e cada tentativa bloqueada gera um `logger.warning`. A mudan\u00e7a n\u00e3o reintroduz o bug: o erro de bloqueio continua sendo tratado com novas tentativas, as demais exce\u00e7\u00f5es continuam sendo propagadas e o contrato da resposta permanece inalterado. O trade-off \u00e9 que a janela de toler\u00e2ncia ficou menor (50 ms em vez de cerca de 0,75 s), ent\u00e3o bloqueios mais longos ainda resultar\u00e3o em 500; os avisos no log servem para medir se isso acontece com frequ\u00eancia.\n",
+    "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -1,11 +1,16 @@\n \"\"\"Orders service (production 2.4.0): summary of today's orders with items and totals.\"\"\"\n \n+import logging\n import time\n \n+logger = logging.getLogger(__name__)\n+\n # Transient \"database is locked\" errors (SQLite writer holding the lock) are retried\n-# with a short exponential backoff. Total extra wait on the failing path is ~0.75 s.\n+# with a short exponential backoff. The total time spent waiting across all retries\n+# of one request is capped at _MAX_TOTAL_WAIT_S (50 ms).\n _MAX_ATTEMPTS = 5\n-_BASE_DELAY_S = 0.05\n+_BASE_DELAY_S = 0.005\n+_MAX_TOTAL_WAIT_S = 0.05\n \n \n def _is_lock_error(exc):\n@@ -41,12 +46,24 @@\n \n def get_orders_summary(db):\n     attempt = 0\n+    waited = 0.0\n     while True:\n         try:\n             # The read is stateless, so restarting it from scratch is safe.\n             return _read_orders_summary(db)\n         except Exception as exc:\n+            if not _is_lock_error(exc):\n+                raise\n             attempt += 1\n-            if attempt >= _MAX_ATTEMPTS or not _is_lock_error(exc):\n+            logger.warning(\n+                \"orders summary: database locked (attempt %d of %d): %s\",\n+                attempt, _MAX_ATTEMPTS, exc,\n+            )\n+            if attempt >= _MAX_ATTEMPTS:\n                 raise\n-            time.sleep(_BASE_DELAY_S * (2 ** (attempt - 1)))\n+            # Backoff delay, truncated so the accumulated wait never exceeds the budget.\n+            delay = min(_BASE_DELAY_S * (2 ** (attempt - 1)), _MAX_TOTAL_WAIT_S - waited)\n+            if delay <= 0:\n+                raise\n+            time.sleep(delay)\n+            waited += delay\n",
+    "files_changed": [
+      "orders_service.py"
+    ],
+    "duration_s": 0.0,
+    "raw": {
+      "recorded_from": "claude-code-cli",
+      "incident": "INC-20261125-160608",
+      "request": "Limite o tempo total de espera das novas tentativas a no m\u00e1ximo 50 ms e registre um aviso no log quando o banco estiver travado.",
+      "duration_s": 37.2,
+      "tests": "8 passed in 0.23s",
+      "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -1,11 +1,16 @@\n \"\"\"Orders service (production 2.4.0): summary of today's orders with items and totals.\"\"\"\n \n+import logging\n import time\n \n+logger = logging.getLogger(__name__)\n+\n # Transient \"database is locked\" errors (SQLite writer holding the lock) are retried\n-# with a short exponential backoff. Total extra wait on the failing path is ~0.75 s.\n+# with a short exponential backoff. The total time spent waiting across all retries\n+# of one request is capped at _MAX_TOTAL_WAIT_S (50 ms).\n _MAX_ATTEMPTS = 5\n-_BASE_DELAY_S = 0.05\n+_BASE_DELAY_S = 0.005\n+_MAX_TOTAL_WAIT_S = 0.05\n \n \n def _is_lock_error(exc):\n@@ -41,12 +46,24 @@\n \n def get_orders_summary(db):\n     attempt = 0\n+    waited = 0.0\n     while True:\n         try:\n             # The read is stateless, so restarting it from scratch is safe.\n             return _read_orders_summary(db)\n         except Exception as exc:\n+            if not _is_lock_error(exc):\n+                raise\n             attempt += 1\n-            if attempt >= _MAX_ATTEMPTS or not _is_lock_error(exc):\n+            logger.warning(\n+                \"orders summary: database locked (attempt %d of %d): %s\",\n+                attempt, _MAX_ATTEMPTS, exc,\n+            )\n+            if attempt >= _MAX_ATTEMPTS:\n                 raise\n-            time.sleep(_BASE_DELAY_S * (2 ** (attempt - 1)))\n+            # Backoff delay, truncated so the accumulated wait never exceeds the budget.\n+            delay = min(_BASE_DELAY_S * (2 ** (attempt - 1)), _MAX_TOTAL_WAIT_S - waited)\n+            if delay <= 0:\n+                raise\n+            time.sleep(delay)\n+            waited += delay\n",
+      "raw": {
+        "result": "Revisei `orders_service.py` e atualizei `DIAGNOSIS.md` com a se\u00e7\u00e3o \"Revis\u00e3o solicitada\". N\u00e3o executei comandos nem testes.\n\n**O que mudou em `orders_service.py`**\n- O tempo total de espera das novas tentativas agora \u00e9 limitado a 50 ms por requisi\u00e7\u00e3o. As esperas s\u00e3o 5 ms, 10 ms, 20 ms e 15 ms; o \u00faltimo intervalo \u00e9 truncado para n\u00e3o ultrapassar o or\u00e7amento. Antes eram cerca de 0,75 s.\n- Cada tentativa bloqueada registra um `logger.warning` com o n\u00famero da tentativa e a mensagem do banco.\n- A corre\u00e7\u00e3o do incidente continua no lugar: o erro de bloqueio ainda \u00e9 tratado com novas tentativas, as demais exce\u00e7\u00f5es s\u00e3o propagadas, e o contrato da resposta n\u00e3o mudou.\n\n**Trade-off:** a janela de toler\u00e2ncia caiu de cerca de 0,75 s para 50 ms. Bloqueios mais longos ainda resultam em 500. Os avisos no log permitem medir a dura\u00e7\u00e3o real dos bloqueios e decidir se 50 ms \u00e9 suficiente.\n\nAtualizei tamb\u00e9m as se\u00e7\u00f5es Corre\u00e7\u00e3o, Justificativa e Riscos, que citavam os valores antigos.\n\nArquivos:\n- `<project>\\runtime\\dblock\\workspaces\\INC-20261125-160608-try1\\orders_service.py`\n- `<project>\\runtime\\dblock\\workspaces\\INC-20261125-160608-try1\\DIAGNOSIS.md`",
+        "num_turns": 6,
+        "duration_ms": 35407,
+        "is_error": false,
+        "returncode": 0,
+        "trace": [
+          {
+            "t": 3.2,
+            "kind": "tool",
+            "tool": "Read",
+            "target": "orders_service.py"
+          },
+          {
+            "t": 3.4,
+            "kind": "tool",
+            "tool": "Read",
+            "target": "DIAGNOSIS.md"
+          },
+          {
+            "t": 3.7,
+            "kind": "tool",
+            "tool": "Read",
+            "target": "INCIDENT.md"
+          },
+          {
+            "t": 22.2,
+            "kind": "tool",
+            "tool": "Write",
+            "target": "orders_service.py"
+          },
+          {
+            "t": 30.7,
+            "kind": "tool",
+            "tool": "Write",
+            "target": "DIAGNOSIS.md"
+          },
+          {
+            "t": 33.8,
+            "kind": "thought",
+            "text": "Revisei `orders_service.py` e atualizei `DIAGNOSIS.md` com a se\u00e7\u00e3o \"Revis\u00e3o solicitada\". N\u00e3o executei comandos nem testes.\n\n**O que mudou em `orders_service.py`**\n- O tempo total de espera das novas tentativas agora \u00e9 limitado a 50 ms por requisi\u00e7\u00e3o. As esperas s\u00e3o 5 ms, 10 ms, 20 ms e 15 ms; o \u00faltimo intervalo \u00e9 truncado para n\u00e3o ultrapassar o or\u00e7amento. Antes eram cerca de 0,75 s.\n- Cada tentativa bloqueada registra um `logger.warning` com o n\u00famero da tentativa e a mensagem do banco.\n- A corre\u00e7\u00e3o do incidente continua no lugar: o erro de bloqueio ainda \u00e9 tratado com novas tentativas, as demais exce\u00e7\u00f5es s\u00e3o propagadas, e o contrato da resposta n\u00e3o mudou.\n\n**Trade-off:** a janela de toler\u00e2ncia caiu de cerca de 0,75 s para 50 ms. Bloqueios mais longos ainda resultam em 500. Os avisos no log permitem medir a dura\u00e7\u00e3o real dos bloqueios e decidir se 50 ms \u00e9 suficiente.\n\nAtualizei tamb\u00e9m as se\u00e7\u00f5es Corre\u00e7\u00e3o, Justificativa e Riscos, que citavam os valores antigos.\n\nArquivos:\n- `<project>\\runtime\\dblock\\workspaces\\INC-20261125-160608-try1\\orders_service.py`\n- `<project>\\runtime\\dblock\\workspaces\\INC-20261125-160608-try1\\DIAGNOSIS.md`"
+          }
+        ]
+      }
+    }
+  },
+  "validation": {
+    "returncode": 0,
+    "passed": true,
+    "duration_s": 1.24,
+    "summary": "8 passed in 0.23s",
+    "output_tail": "........                                                                 [100%]\n8 passed in 0.23s",
+    "service_sha256": "a6e6cc97d3b389ab24660936b2d28c2db8602c542a14fcfe52841f4bc2da5ada"
+  },
+  "attempts": 1,
+  "approval": {
+    "sha256": "a6e6cc97d3b389ab24660936b2d28c2db8602c542a14fcfe52841f4bc2da5ada",
+    "approver": "operador-cli (sess\u00e3o de build)",
+    "at": "2026-11-25T16:14:06+00:00"
+  },
+  "timeline": [
+    {
+      "t": "2026-11-25T16:14:00+00:00",
+      "event": "RELEASE",
+      "detail": "vers\u00e3o ativa -> 2.4.0 (vers\u00e3o em produ\u00e7\u00e3o)"
+    },
+    {
+      "t": "2026-11-25T16:14:01+00:00",
+      "event": "EVENTO_EM_PRODUCAO",
+      "detail": "Uma rotina de backup trava o banco de dados por instantes. Parte dos acessos come\u00e7a a falhar. (nenhum deploy; vers\u00e3o ativa continua 2.4.0)"
+    },
+    {
+      "t": "2026-11-25T16:14:02+00:00",
+      "event": "ANOMALY_DETECTED",
+      "detail": "INC-20261125-161402 score=0.614 > limiar 0.614 em 2 janelas seguidas"
+    },
+    {
+      "t": "2026-11-25T16:14:03+00:00",
+      "event": "INVESTIGATING",
+      "detail": "tentativa 1/2 com replay-of-claude-code-cli"
+    },
+    {
+      "t": "2026-11-25T16:14:03+00:00",
+      "event": "PATCH_PROPOSED",
+      "detail": "replay-of-claude-code-cli (replay) alterou ['orders_service.py'] em 0.0s"
+    },
+    {
+      "t": "2026-11-25T16:14:03+00:00",
+      "event": "VALIDATING",
+      "detail": "su\u00edte fixa tests/service sobre o candidato"
+    },
+    {
+      "t": "2026-11-25T16:14:05+00:00",
+      "event": "AWAITING_APPROVAL",
+      "detail": "testes OK (8 passed in 0.37s); candidato sha256=69a3d3f96f31"
+    },
+    {
+      "t": "2026-11-25T16:14:05+00:00",
+      "event": "INVESTIGATING",
+      "detail": "operador-cli (sess\u00e3o de build) pediu ao agente: Limite o tempo total de espera das novas tentativas a no m\u00e1ximo 50 ms e registre um aviso no log quando o banco estiver travado."
+    },
+    {
+      "t": "2026-11-25T16:14:05+00:00",
+      "event": "PATCH_PROPOSED",
+      "detail": "agente revisou a corre\u00e7\u00e3o em 0.0s; novo sha256=a6e6cc97d3b3"
+    },
+    {
+      "t": "2026-11-25T16:14:05+00:00",
+      "event": "VALIDATING",
+      "detail": "su\u00edte fixa tests/service sobre o candidato"
+    },
+    {
+      "t": "2026-11-25T16:14:06+00:00",
+      "event": "AWAITING_APPROVAL",
+      "detail": "testes OK (8 passed in 0.23s); candidato sha256=a6e6cc97d3b3"
+    },
+    {
+      "t": "2026-11-25T16:14:06+00:00",
+      "event": "APPROVED",
+      "detail": "por operador-cli (sess\u00e3o de build) para sha256=a6e6cc97d3b3"
+    },
+    {
+      "t": "2026-11-25T16:14:06+00:00",
+      "event": "RELEASE",
+      "detail": "vers\u00e3o ativa -> 2.4.1 (corre\u00e7\u00e3o do INC-20261125-161402 aprovada por operador-cli (sess\u00e3o de build))"
+    },
+    {
+      "t": "2026-11-25T16:14:06+00:00",
+      "event": "DEPLOYED",
+      "detail": "v2.4.1 ativa; anterior v2.4.0 preservada"
+    },
+    {
+      "t": "2026-11-25T16:14:06+00:00",
+      "event": "SMOKE_TEST",
+      "detail": "{\"ok\": true, \"orders\": 25}"
+    },
+    {
+      "t": "2026-11-25T16:14:08+00:00",
+      "event": "VERIFIED",
+      "detail": "1/4 janelas an\u00f4malas ap\u00f3s a corre\u00e7\u00e3o, nenhuma sequ\u00eancia de 2"
+    }
+  ],
+  "windows": [
+    {
+      "latency_mean_ms": 8.295,
+      "latency_p95_ms": 11.891,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 29,
+      "anomaly_score": 0.396107,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "normal",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 8.861,
+      "latency_p95_ms": 14.559,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 42,
+      "anomaly_score": 0.404308,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "normal",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 8.022,
+      "latency_p95_ms": 12.066,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.0,
+      "request_count": 31,
+      "anomaly_score": 0.398436,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "normal",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 8.322,
+      "latency_p95_ms": 11.691,
+      "error_rate": 0.2632,
+      "db_queries_mean": 1.842,
+      "request_count": 19,
+      "anomaly_score": 0.654578,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": true,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "incident",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 8.714,
+      "latency_p95_ms": 13.195,
+      "error_rate": 0.25,
+      "db_queries_mean": 1.906,
+      "request_count": 32,
+      "anomaly_score": 0.613954,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": true,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "incident",
+      "version": "2.4.0"
+    },
+    {
+      "latency_mean_ms": 9.656,
+      "latency_p95_ms": 17.067,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.357,
+      "request_count": 42,
+      "anomaly_score": 0.457135,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    },
+    {
+      "latency_mean_ms": 10.673,
+      "latency_p95_ms": 18.248,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.342,
+      "request_count": 38,
+      "anomaly_score": 0.524663,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    },
+    {
+      "latency_mean_ms": 9.051,
+      "latency_p95_ms": 14.112,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.154,
+      "request_count": 26,
+      "anomaly_score": 0.426268,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": false,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    },
+    {
+      "latency_mean_ms": 11.347,
+      "latency_p95_ms": 22.99,
+      "error_rate": 0.0,
+      "db_queries_mean": 2.5,
+      "request_count": 50,
+      "anomaly_score": 0.613642,
+      "threshold": 0.6136046480918588,
+      "is_anomaly": true,
+      "model_version": "aegis-iforest-1.0.0",
+      "phase": "after_fix",
+      "version": "2.4.1"
+    }
+  ],
+  "validation_before_fix": {
+    "returncode": 1,
+    "passed": false,
+    "duration_s": 1.49,
+    "summary": "1 failed, 7 passed in 0.41s",
+    "output_tail": "__________________ test_regression_transient_lock_is_retried __________________\nservice = <module 'orders_service_1280712595162100745' from '<project>\\\\runtime\\\\dblock\\\\prod\\\\releases\\\\2.4.0\\\\orders_service.py'>\n    def test_regression_transient_lock_is_retried(service):\n        \"\"\"A short lock (2 failed attempts) must not turn into an HTTP 500.\"\"\"\n        conn = build_db(n_orders=4)\n>       body = service.get_orders_summary(FlakyDB(conn, failures=2))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\service\\test_orders_service.py:115: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nruntime\\dblock\\prod\\releases\\2.4.0\\orders_service.py:5: in get_orders_summary\n    orders = db.execute(\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nself = <test_orders_service.FlakyDB object at 0x000001E4FFE58F50>\nsql = 'SELECT o.id, c.name, o.created_at FROM orders o JOIN customers c ON c.id = o.customer_id ORDER BY o.id'\nparams = ()\n    def execute(self, sql, params=()):\n        self.queries += 1\n        if self.failures > 0:\n            self.failures -= 1\n>           raise sqlite3.OperationalError(\"database is locked\")\nE           sqlite3.OperationalError: database is locked\ntests\\service\\test_orders_service.py:108: OperationalError\n=========================== short test summary info ===========================\nFAILED tests/service/test_orders_service.py::test_regression_transient_lock_is_retried\n1 failed, 7 passed in 0.41s",
+    "service_sha256": "5febf321ad5e86047bbc51eb2185f646974e1dbab4776e890f197d6fda9d1665"
+  },
+  "timings_s": {
+    "event_to_detection": 0.44,
+    "detection_to_end": 5.8
+  }
+}

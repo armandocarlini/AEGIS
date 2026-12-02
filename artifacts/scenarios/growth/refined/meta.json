@@ -1,0 +1,64 @@
+{
+  "recorded_from": "claude-code-cli",
+  "incident": "INC-20261125-160401",
+  "request": "Busque apenas os itens dos pedidos que foram retornados (filtrando por order_id), em vez de ler a tabela inteira de itens; a tabela vai crescer muito.",
+  "duration_s": 27.3,
+  "tests": "8 passed in 0.17s",
+  "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -1,6 +1,10 @@\n \"\"\"Orders service (production 2.4.0): summary of today's orders with items and totals.\"\"\"\n import sqlite3\n import time\n+\n+# Maximum number of order ids sent in one IN (...) list. Keeps each statement under\n+# SQLite's bound-parameter limit (999 on older builds).\n+_ITEMS_CHUNK = 500\n \n \n def _fetch(db, sql, params=()):\n@@ -15,22 +19,30 @@\n \n \n def get_orders_summary(db):\n-    # Two queries in total, whatever the number of orders. Items are fetched in one\n-    # pass and grouped by order in Python, instead of one query per order (N+1),\n-    # whose cost grows with the number of orders placed during the day.\n+    # One query for the orders, plus one query for their items per chunk of up to\n+    # _ITEMS_CHUNK orders. Items are filtered by the order ids returned above (never\n+    # a full scan of order_items, which grows with every order) and grouped by order\n+    # in Python, instead of one query per order (N+1).\n     orders = _fetch(\n         db, \"SELECT o.id, c.name, o.created_at FROM orders o JOIN customers c ON c.id = o.customer_id ORDER BY o.id\"\n     )\n     if not orders:\n         return []\n+    order_ids = [oid for oid, _, _ in orders]\n     items_by_order = {}\n-    item_rows = _fetch(\n-        db, \"SELECT order_id, sku, qty, unit_price FROM order_items ORDER BY order_id, id\"\n-    )\n-    for order_id, sku, qty, price in item_rows:\n-        items_by_order.setdefault(order_id, []).append(\n-            {\"sku\": sku, \"qty\": qty, \"unit_price\": price}\n+    for start in range(0, len(order_ids), _ITEMS_CHUNK):\n+        chunk = order_ids[start:start + _ITEMS_CHUNK]\n+        placeholders = \",\".join(\"?\" for _ in chunk)\n+        item_rows = _fetch(\n+            db,\n+            \"SELECT order_id, sku, qty, unit_price FROM order_items \"\n+            f\"WHERE order_id IN ({placeholders}) ORDER BY order_id, id\",\n+            tuple(chunk),\n         )\n+        for order_id, sku, qty, price in item_rows:\n+            items_by_order.setdefault(order_id, []).append(\n+                {\"sku\": sku, \"qty\": qty, \"unit_price\": price}\n+            )\n     result = []\n     for oid, name, created in orders:\n         items = items_by_order.get(oid, [])\n",
+  "raw": {
+    "result": "Apliquei a revis\u00e3o: a consulta de itens agora busca s\u00f3 os pedidos retornados, filtrando por `order_id`, em vez de ler a tabela inteira. N\u00e3o rodei testes, porque n\u00e3o h\u00e1 shell dispon\u00edvel nesta sess\u00e3o.\n\n**Mudan\u00e7as em `orders_service.py`:**\n- A consulta de itens usa `WHERE order_id IN (...)` com `ORDER BY order_id, id`.\n- Os ids s\u00e3o enviados em lotes de at\u00e9 500 (`_ITEMS_CHUNK`), para ficar abaixo do limite de par\u00e2metros do SQLite em builds antigos.\n- Agrupamento, ordena\u00e7\u00e3o, totais, pedidos sem itens, banco vazio e a l\u00f3gica de repeti\u00e7\u00e3o em caso de bloqueio continuam iguais.\n\n**Mudan\u00e7a no n\u00famero de consultas:** agora \u00e9 `1 + ceil(pedidos / 500)`. At\u00e9 500 pedidos no dia continuam sendo 2 consultas, ent\u00e3o a corre\u00e7\u00e3o do N+1 se mant\u00e9m nessa faixa. A partir de 500 pedidos, a contagem cresce em lotes.\n\n**Em `DIAGNOSIS.md`:** atualizei a se\u00e7\u00e3o Corre\u00e7\u00e3o e o item de mem\u00f3ria e volume em Riscos para refletir o novo filtro. Adicionei a se\u00e7\u00e3o \"Revis\u00e3o solicitada\", em portugu\u00eas. Ela registra que a efici\u00eancia depende de um \u00edndice em `order_items(order_id)`, que n\u00e3o consegui verificar.\n\nN\u00e3o usei as ferramentas do Claude Docs que apareceram durante a sess\u00e3o, porque a tarefa pedia edi\u00e7\u00e3o apenas desses dois arquivos.",
+    "num_turns": 8,
+    "duration_ms": 25885,
+    "is_error": false,
+    "returncode": 0,
+    "trace": [
+      {
+        "t": 2.7,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 2.9,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 3.2,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "INCIDENT.md"
+      },
+      {
+        "t": 14.1,
+        "kind": "tool",
+        "tool": "Write",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 17.4,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 18.7,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 20.9,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 24.4,
+        "kind": "thought",
+        "text": "Apliquei a revis\u00e3o: a consulta de itens agora busca s\u00f3 os pedidos retornados, filtrando por `order_id`, em vez de ler a tabela inteira. N\u00e3o rodei testes, porque n\u00e3o h\u00e1 shell dispon\u00edvel nesta sess\u00e3o.\n\n**Mudan\u00e7as em `orders_service.py`:**\n- A consulta de itens usa `WHERE order_id IN (...)` com `ORDER BY order_id, id`.\n- Os ids s\u00e3o enviados em lotes de at\u00e9 500 (`_ITEMS_CHUNK`), para ficar abaixo do limite de par\u00e2metros do SQLite em builds antigos.\n- Agrupamento, ordena\u00e7\u00e3o, totais, pedidos sem itens, banco vazio e a l\u00f3gica de repeti\u00e7\u00e3o em caso de bloqueio continuam iguais.\n\n**Mudan\u00e7a no n\u00famero de consultas:** agora \u00e9 `1 + ceil(pedidos / 500)`. At\u00e9 500 pedidos no dia continuam sendo 2 consultas, ent\u00e3o a corre\u00e7\u00e3o do N+1 se mant\u00e9m nessa faixa. A partir de 500 pedidos, a contagem cresce em lotes.\n\n**Em `DIAGNOSIS.md`:** atualizei a se\u00e7\u00e3o Corre\u00e7\u00e3o e o item de mem\u00f3ria e volume em Riscos para refletir o novo filtro. Adicionei a se\u00e7\u00e3o \"Revis\u00e3o solicitada\", em portugu\u00eas. Ela registra que a efici\u00eancia depende de um \u00edndice em `order_items(order_id)`, que n\u00e3o consegui verificar.\n\nN\u00e3o usei as ferramentas do Claude Docs que apareceram durante a sess\u00e3o, porque a tarefa pedia edi\u00e7\u00e3o apenas desses dois arquivos."
+      }
+    ]
+  }
+}

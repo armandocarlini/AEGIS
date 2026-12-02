@@ -1,0 +1,91 @@
+{
+  "model_version": "aegis-iforest-1.0.0",
+  "params": {
+    "n_estimators": 100,
+    "max_samples": 256,
+    "contamination": "auto",
+    "max_features": 1.0,
+    "bootstrap": false,
+    "random_state": 42
+  },
+  "features": [
+    "latency_mean_ms",
+    "latency_p95_ms",
+    "error_rate",
+    "db_queries_mean",
+    "request_count"
+  ],
+  "threshold": 0.613605,
+  "threshold_rule": "quantile 0.98 of anomaly_score on normal calibration windows",
+  "splits": {
+    "train": {
+      "seed": 101,
+      "n": 2000,
+      "n_normal": 2000,
+      "n_anomalous": 0
+    },
+    "calibration": {
+      "seed": 202,
+      "n": 550,
+      "n_normal": 500,
+      "n_anomalous": 50
+    },
+    "test": {
+      "seed": 303,
+      "n": 750,
+      "n_normal": 500,
+      "n_anomalous": 250
+    }
+  },
+  "test": {
+    "accuracy": 0.9907,
+    "precision": 0.9841,
+    "recall": 0.988,
+    "f1": 0.986,
+    "confusion_matrix": {
+      "tn": 496,
+      "fp": 4,
+      "fn": 3,
+      "tp": 247
+    },
+    "false_positive_rate": 0.008,
+    "roc_auc": 0.9979,
+    "pr_auc": 0.9961
+  },
+  "test_recall_by_anomaly_type": {
+    "error_burst": {
+      "n": 60,
+      "recall": 0.9667
+    },
+    "mixed": {
+      "n": 30,
+      "recall": 0.9667
+    },
+    "n_plus_one": {
+      "n": 89,
+      "recall": 1.0
+    },
+    "slow_dependency": {
+      "n": 71,
+      "recall": 1.0
+    }
+  },
+  "baseline_latency_p95_rule": {
+    "threshold_ms": 17.261,
+    "accuracy": 0.9027,
+    "precision": 0.9403,
+    "recall": 0.756,
+    "f1": 0.8381,
+    "confusion_matrix": {
+      "tn": 488,
+      "fp": 12,
+      "fn": 61,
+      "tp": 189
+    },
+    "false_positive_rate": 0.024
+  },
+  "parity_json_vs_sklearn": {
+    "n": 300,
+    "max_abs_diff": 1.6653345369377348e-16
+  }
+}

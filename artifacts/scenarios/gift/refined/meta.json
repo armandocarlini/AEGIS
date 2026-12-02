@@ -1,0 +1,64 @@
+{
+  "recorded_from": "claude-code-cli",
+  "incident": "INC-20261125-160508",
+  "request": "Al\u00e9m de tratar o item sem pre\u00e7o como zero, registre um aviso no log (logging.warning) com o n\u00famero do pedido, para a equipe corrigir o dado na origem.",
+  "duration_s": 24.8,
+  "tests": "8 passed in 0.20s",
+  "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -1,6 +1,9 @@\n \"\"\"Orders service (production 2.4.0): summary of today's orders with items and totals.\"\"\"\n+import logging\n import sqlite3\n import time\n+\n+logger = logging.getLogger(__name__)\n \n \n def _fetch(db, sql, params=()):\n@@ -14,11 +17,16 @@\n             time.sleep(0.002 * (attempt + 1))\n \n \n-def _line_total(item):\n-    \"\"\"Line amount for one item; a missing (NULL) qty or unit_price contributes 0 instead of crashing.\"\"\"\n+def _line_total(order_id, item):\n+    \"\"\"Line amount for one item; a missing (NULL) qty or unit_price contributes 0 and is logged for data correction.\"\"\"\n     qty = item[\"qty\"]\n     price = item[\"unit_price\"]\n     if qty is None or price is None:\n+        logger.warning(\n+            \"pedido %s: item sku=%s com qty ou unit_price ausente (qty=%r, unit_price=%r); \"\n+            \"contribuindo com 0 ao total. Corrigir o dado na origem.\",\n+            order_id, item[\"sku\"], qty, price,\n+        )\n         return 0\n     return qty * price\n \n@@ -40,6 +48,6 @@\n             \"customer\": name,\n             \"created_at\": created,\n             \"items\": items,\n-            \"total\": round(sum(_line_total(i) for i in items), 2),\n+            \"total\": round(sum(_line_total(oid, i) for i in items), 2),\n         })\n     return result\n",
+  "raw": {
+    "result": "Apliquei a mudan\u00e7a pedida pela revisora: o item sem pre\u00e7o ou quantidade continua contando como 0 no total e agora gera um `logging.warning` com o n\u00famero do pedido. Editei apenas `orders_service.py` e `DIAGNOSIS.md`, sem rodar comandos; n\u00e3o executei testes.\n\n- **`orders_service.py`**: adicionei `import logging` e `logger = logging.getLogger(__name__)`. `_line_total` agora recebe `(order_id, item)` e, quando `qty` ou `unit_price` \u00e9 `None`, registra um aviso com o n\u00famero do pedido, o SKU e os valores ausentes antes de retornar 0. O restante do fluxo, o formato da resposta, a ordena\u00e7\u00e3o e o tratamento de banco vazio e de pedidos sem itens n\u00e3o mudaram.\n- **`DIAGNOSIS.md`**: atualizei os itens de \"Corre\u00e7\u00e3o\" que descreviam a assinatura antiga e a frase \"nada mais foi alterado\". Adicionei a se\u00e7\u00e3o \"Revis\u00e3o solicitada\", em portugu\u00eas, com a explica\u00e7\u00e3o da mudan\u00e7a. As se\u00e7\u00f5es anteriores foram mantidas.\n\nN\u00e3o \u00e9 preciso recusar o pedido: ele n\u00e3o reintroduz o bug, porque a prote\u00e7\u00e3o contra o `None` continua no lugar. O aviso s\u00f3 acrescenta rastreabilidade. A corre\u00e7\u00e3o definitiva continua sendo corrigir a rotina que gravou os itens inv\u00e1lidos.",
+    "num_turns": 8,
+    "duration_ms": 23285,
+    "is_error": false,
+    "returncode": 0,
+    "trace": [
+      {
+        "t": 3.0,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 3.0,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 3.1,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "INCIDENT.md"
+      },
+      {
+        "t": 11.3,
+        "kind": "tool",
+        "tool": "Write",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 14.3,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 16.6,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 18.5,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 21.7,
+        "kind": "thought",
+        "text": "Apliquei a mudan\u00e7a pedida pela revisora: o item sem pre\u00e7o ou quantidade continua contando como 0 no total e agora gera um `logging.warning` com o n\u00famero do pedido. Editei apenas `orders_service.py` e `DIAGNOSIS.md`, sem rodar comandos; n\u00e3o executei testes.\n\n- **`orders_service.py`**: adicionei `import logging` e `logger = logging.getLogger(__name__)`. `_line_total` agora recebe `(order_id, item)` e, quando `qty` ou `unit_price` \u00e9 `None`, registra um aviso com o n\u00famero do pedido, o SKU e os valores ausentes antes de retornar 0. O restante do fluxo, o formato da resposta, a ordena\u00e7\u00e3o e o tratamento de banco vazio e de pedidos sem itens n\u00e3o mudaram.\n- **`DIAGNOSIS.md`**: atualizei os itens de \"Corre\u00e7\u00e3o\" que descreviam a assinatura antiga e a frase \"nada mais foi alterado\". Adicionei a se\u00e7\u00e3o \"Revis\u00e3o solicitada\", em portugu\u00eas, com a explica\u00e7\u00e3o da mudan\u00e7a. As se\u00e7\u00f5es anteriores foram mantidas.\n\nN\u00e3o \u00e9 preciso recusar o pedido: ele n\u00e3o reintroduz o bug, porque a prote\u00e7\u00e3o contra o `None` continua no lugar. O aviso s\u00f3 acrescenta rastreabilidade. A corre\u00e7\u00e3o definitiva continua sendo corrigir a rotina que gravou os itens inv\u00e1lidos."
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "recorded_from": "claude-code-cli",
+  "incident": "INC-20261125-160508",
+  "request": null,
+  "duration_s": 29.2,
+  "tests": "8 passed in 0.16s",
+  "diff": "--- a/orders_service.py\n+++ b/orders_service.py\n@@ -12,6 +12,15 @@\n             if \"locked\" not in str(exc) or attempt == 3:\n                 raise\n             time.sleep(0.002 * (attempt + 1))\n+\n+\n+def _line_total(item):\n+    \"\"\"Line amount for one item; a missing (NULL) qty or unit_price contributes 0 instead of crashing.\"\"\"\n+    qty = item[\"qty\"]\n+    price = item[\"unit_price\"]\n+    if qty is None or price is None:\n+        return 0\n+    return qty * price\n \n \n def get_orders_summary(db):\n@@ -31,6 +40,6 @@\n             \"customer\": name,\n             \"created_at\": created,\n             \"items\": items,\n-            \"total\": round(sum(i[\"qty\"] * i[\"unit_price\"] for i in items), 2),\n+            \"total\": round(sum(_line_total(i) for i in items), 2),\n         })\n     return result\n",
+  "raw": {
+    "result": "The 500 errors come from a `NULL` in `order_items.qty` or `unit_price`, which the service multiplied without checking. I changed `orders_service.py` so a missing value counts as 0 in the total, and wrote `DIAGNOSIS.md` in Brazilian Portuguese.\n\n**Diagnosis:** the only multiplication in the service is `i[\"qty\"] * i[\"unit_price\"]`, and the error text (`'int' and 'NoneType'`) can only come from that. One bad row makes the whole summary fail, which is why the error rate is 1.0. The code did not change; a bad row was written to the database, and the old code could not handle it.\n\n**Fix:** a small helper `_line_total(item)` returns 0 when `qty` or `unit_price` is `None`, and the total uses it. Response keys, ordering, the empty-database case and the no-items case are unchanged. Items keep their original values, including `None`.\n\n**Risks:**\n- A line with a missing price is counted as 0, so that order's total is understated without any signal in the response. The data team needs to check this.\n- The bad rows still get into the database. The source that writes them needs fixing, and existing rows should be checked with `WHERE qty IS NULL OR unit_price IS NULL`.\n- I did not run tests or query the database, since I couldn't run shell commands. The cause rests on the error message and the code.\n- The docstring says \"today's orders\", but the query has no date filter. I left that as is because the contract must stay the same, but the intent should be confirmed.\n\nFiles changed: `orders_service.py` (edited) and `DIAGNOSIS.md` (created).",
+    "num_turns": 6,
+    "duration_ms": 27862,
+    "is_error": false,
+    "returncode": 0,
+    "trace": [
+      {
+        "t": 2.1,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "INCIDENT.md"
+      },
+      {
+        "t": 2.4,
+        "kind": "tool",
+        "tool": "Read",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 11.5,
+        "kind": "thought",
+        "text": "The incident error is `unsupported operand type(s) for *: 'int' and 'NoneType'`, and the only multiplication in the service is `i[\"qty\"] * i[\"unit_price\"]`. So a `NULL` in `order_items.qty` or `unit_price` is the likely trigger. I'll make the total calculation tolerate missing values and leave the rest of the response untouched."
+      },
+      {
+        "t": 12.4,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 12.9,
+        "kind": "tool",
+        "tool": "Edit",
+        "target": "orders_service.py"
+      },
+      {
+        "t": 22.7,
+        "kind": "tool",
+        "tool": "Write",
+        "target": "DIAGNOSIS.md"
+      },
+      {
+        "t": 26.2,
+        "kind": "thought",
+        "text": "The 500 errors come from a `NULL` in `order_items.qty` or `unit_price`, which the service multiplied without checking. I changed `orders_service.py` so a missing value counts as 0 in the total, and wrote `DIAGNOSIS.md` in Brazilian Portuguese.\n\n**Diagnosis:** the only multiplication in the service is `i[\"qty\"] * i[\"unit_price\"]`, and the error text (`'int' and 'NoneType'`) can only come from that. One bad row makes the whole summary fail, which is why the error rate is 1.0. The code did not change; a bad row was written to the database, and the old code could not handle it.\n\n**Fix:** a small helper `_line_total(item)` returns 0 when `qty` or `unit_price` is `None`, and the total uses it. Response keys, ordering, the empty-database case and the no-items case are unchanged. Items keep their original values, including `None`.\n\n**Risks:**\n- A line with a missing price is counted as 0, so that order's total is understated without any signal in the response. The data team needs to check this.\n- The bad rows still get into the database. The source that writes them needs fixing, and existing rows should be checked with `WHERE qty IS NULL OR unit_price IS NULL`.\n- I did not run tests or query the database, since I couldn't run shell commands. The cause rests on the error message and the code.\n- The docstring says \"today's orders\", but the query has no date filter. I left that as is because the contract must stay the same, but the intent should be confirmed.\n\nFiles changed: `orders_ser"
+      }
+    ]
+  }
+}

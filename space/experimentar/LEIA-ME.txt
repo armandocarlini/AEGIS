@@ -1,0 +1,78 @@
+AEGIS | Roteiro de experimentação
+
+Extraia o kit e conserve os nomes das pastas. Os dois primeiros exercícios
+rodam no navegador. O terceiro usa processos HTTP e um banco SQLite no seu
+computador. As mudanças feitas no editor da Operação passam por revisão.
+
+1. Ver o que o modelo detecta
+Em Analisar logs, clique em Enviar arquivo e escolha 01-logs/normal.jsonl.
+São quatro intervalos anteriores à promoção. Repita com promocao.jsonl.
+O resultado esperado é 6 de 10 intervalos fora do normal. Abra Ver tabela
+e compare o score de cada intervalo com o limite. O segundo arquivo contém
+os acessos do primeiro seguidos dos pedidos problemáticos. Essa tela usa
+o modelo já treinado da loja. A análise de arquivo é retrospectiva.
+
+2. Importar, executar e editar Python
+Em Laboratório, clique em Importar pasta e selecione a pasta 02-livraria.
+Confira app.py e test_app.py na árvore. Clique em Importar arquivos e
+selecione 03-arquivo/test_busca_vazia.py. Agora o projeto tem quatro testes.
+Abra o editor na Operação e clique em Rodar projeto. Acompanhe os testes
+e aguarde o Monitor terminar o aprendizado com o tráfego saudável.
+No Laboratório, aumente Dados estranhos para 50%. Acompanhe erros e
+tracebacks na Operação. Reduza o estresse em Tudo normal para observar
+a recuperação do tráfego. No editor, confira como handle trata uma compra
+quando a consulta por livro não retorna nenhuma linha.
+
+Para experimentar uma falha de inicialização, pare o projeto e remova
+uma aspa de uma instrução SQL em app.py. Clique em Rodar projeto e abra
+o arquivo na linha indicada. Reponha a aspa e rode de novo. Uma falha
+de sintaxe aparece antes que o modelo possa aprender com a execução.
+
+3. Conectar uma loja HTTP e publicar uma correção na cópia
+Baixe também o código do AEGIS pela Visão geral. Abra um terminal na
+pasta do código que contém requirements.txt e instale os requisitos:
+    python -m pip install -r requirements.txt
+Nos comandos a seguir, KIT representa o caminho absoluto da pasta
+experimentar extraída. Substitua KIT pelo caminho da sua máquina.
+
+Em um segundo terminal, entre em 04-loja-http e inicie a loja original:
+    python servidor.py --porta 8077
+Em um terceiro terminal, na mesma pasta, gere acessos normais:
+    python carga.py --segundos 90
+O servidor escreve uma linha por acesso em logs/acesso.jsonl. Abra
+http://127.0.0.1:8077/pedidos/resumo para consultar pedidos reais.
+
+Na pasta do código do AEGIS, execute:
+    python -m src.studio --projeto "KIT/04-loja-http/aegis-project.json"
+Abra o endereço impresso. Em Laboratório, informe a porta e o código
+do terminal e faça o pareamento. Após os 90 segundos de tráfego, escolha
+Conectar projeto em execução. Aguarde o Monitor indicar que aprendeu.
+Em 04-loja-http, gere um pedido com brinde e consulte os resumos:
+    python carga.py --brinde
+    python carga.py --segundos 30
+O cadastro aceita o brinde sem preço. A leitura dos resumos passa a
+retornar HTTP 500. Veja na Operação o score e o incidente por persistência.
+
+Escolha Importar projeto configurado no Laboratório. Em Operação > Código,
+selecione loja.py e rode os testes para ver a regressão do brinde.
+Use 05-correcao/loja.py como proposta de referência: copie o conteúdo
+para o editor de loja.py, salve o rascunho e confira o diff. Rode os testes,
+aprove a revisão e publique na cópia. A loja revisada usa a porta 8078.
+Mantenha o tráfego durante a verificação. No terminal da loja, execute:
+    python carga.py --base http://127.0.0.1:8078 --brinde
+    python carga.py --base http://127.0.0.1:8078 --segundos 30
+Confira o resumo do pedido com brinde em http://127.0.0.1:8078/pedidos/resumo.
+Logo após o cadastro, o total esperado do pedido é 59,90. A loja mostra
+os 50 pedidos mais recentes. Para comparar as portas depois de gerar
+mais tráfego, envie um novo brinde a cada uma e consulte os resumos.
+O processo original continua acessível na porta 8077 com a versão inicial.
+Se usar o agente ao vivo, o Studio precisa ter acesso ao Claude Code
+configurado. A revisão manual com a correção fornecida funciona sem ele.
+Ao terminar, pare a cópia e o monitor na interface e encerre os processos
+que você iniciou nos terminais com Ctrl+C.
+
+4. Conferir a demonstração acadêmica
+Em Visão geral, escolha Testar a demonstração. Em Operação, escolha um
+cenário, abra Ver código e ligue o sistema. Inicie o evento e observe
+o Monitor, a investigação, o diff e os testes antes de aprovar. Em
+O modelo, consulte a calibração, as métricas e a paridade com Python.

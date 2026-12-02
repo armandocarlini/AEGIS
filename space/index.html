@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEGIS · Operação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Jost:wght@300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+:root{
+  --bg:#0b0a0a;--surface:#141110;--raised:#1c1816;--hover:#25201d;--border:#2e2724;--border-soft:#211c1a;
+  --text:#efe9df;--muted:#c4bbaf;--faint:#9a9085;
+  --ember:#ff5a36;--amber:#ff9b4a;--kicker:#f08a5d;--claude:#e88b67;
+  --ok:#4ecb8d;--warn:#f2b84b;--bad:#ef6363;
+  --ivory:#e9e2d4;--ivory-ink:#17130f;
+  --brand:"Jost","Segoe UI",system-ui,sans-serif;
+  --display:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.6 var(--ui);font-feature-settings:'cv11','ss01';-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* ambient light of the room: red/orange cove light on the edges */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 40% at 0% 50%, rgba(210,32,24,.16), transparent 70%),
+    radial-gradient(60% 40% at 100% 50%, rgba(210,32,24,.16), transparent 70%),
+    radial-gradient(80% 30% at 50% 0%, rgba(255,110,40,.10), transparent 70%),
+    linear-gradient(180deg, transparent 70%, rgba(90,50,30,.10));}
+*{scrollbar-width:thin;scrollbar-color:#3a322e transparent}
+.app{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-rows:48px 1fr;grid-template-columns:minmax(0,1fr)}
+main{min-width:0}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- titlebar ---------- */
+.titlebar{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;gap:14px;padding:0 12px 0 14px;
+  background:linear-gradient(180deg,#1a1311 0%,var(--surface) 100%);border-bottom:1px solid var(--border-soft)}
+.titlebar::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,110,50,.65),transparent)}
+.wordmark{display:flex;align-items:center;gap:10px;font:300 20px var(--brand);letter-spacing:.34em;color:var(--text);white-space:nowrap}
+.wordmark .mark{width:22px;height:22px;color:var(--ember);stroke-width:1.6}
+.nav{display:flex;align-items:flex-end;gap:2px;overflow-x:auto}
+.nav button{height:38px;padding:0 14px;border:0;background:none;color:var(--muted);font:500 14px var(--ui);border-radius:8px 8px 0 0;cursor:pointer;position:relative;white-space:nowrap}
+.nav button:hover{color:var(--text)}
+.nav button.on{background:var(--bg);color:var(--text)}
+.nav button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;background:var(--ember);border-radius:2px 2px 0 0}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.modelabel{padding:3px 8px;border:1px solid rgba(255,110,60,.35);border-radius:6px;color:var(--amber);font:600 11.5px var(--ui);letter-spacing:.12em;white-space:nowrap}
+.pyst{font:12.5px var(--ui);color:var(--muted);white-space:nowrap}
+
+/* ---------- generic ---------- */
+.page{display:none;min-height:0}.page.on{display:block}
+.kicker{font:600 11.5px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--kicker)}
+.muted{color:var(--muted)}.faint{color:var(--faint)}.small{font-size:14px}.tiny{font-size:12.5px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:8px;border:1px solid var(--border);background:var(--raised);color:var(--text);font:600 13.5px var(--ui);cursor:pointer;transition:background-color .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--hover);border-color:#3c3330}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--ivory);color:var(--ivory-ink);border-color:var(--ivory);box-shadow:0 6px 18px -8px rgba(255,120,60,.55)}
+.btn.primary:hover:not(:disabled){background:#fff6e8}
+.btn.go{background:#1d3a2b;border-color:#2b5a41;color:#bff0d3}
+.btn.stop{background:#3a1d1d;border-color:#5a2b2b;color:#ffc9c9}
+.btn.ghost{background:transparent}
+.link{background:none;border:0;color:var(--amber);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.run{background:var(--amber);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,155,74,.6)}100%{box-shadow:0 0 0 7px rgba(255,155,74,0)}}
+@media (prefers-reduced-motion:reduce){.dot.run{animation:none}}
+code{font:13px var(--mono);color:#f4cdb1}
+
+/* ---------- operação: cockpit ---------- */
+.ops{display:grid;grid-template-columns:var(--c1,290px) minmax(0,1fr) var(--c3,400px);height:calc(100vh - 91px);min-height:640px}
+.side{background:linear-gradient(180deg,#171211 0%,var(--surface) 40%);border-right:1px solid var(--border-soft);overflow-y:auto;padding:12px 10px 20px}
+.side h4{margin:6px 6px 8px}
+.stages{list-style:none;margin:0 0 14px;padding:0}
+.stages li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start;padding:7px 8px;border-radius:8px}
+.stages li .dot{margin-top:6px}
+.stages li b{display:block;font:600 14px var(--ui)}
+.stages li span{display:block;font:12.5px var(--ui);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stages li.cur{background:var(--raised);box-shadow:inset 2px 0 0 var(--ember)}
+.need{margin:4px 2px 14px;padding:12px;border:1px solid rgba(255,110,60,.35);border-radius:12px;background:linear-gradient(180deg,rgba(255,90,54,.08),transparent)}
+.need p{margin:4px 0 6px;font:600 15px/1.4 var(--ui);color:var(--text)}
+.need .why{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 12px}
+.need .acts{display:flex;flex-wrap:wrap;gap:6px}
+.need .acts.list{display:block}
+.stepno{font:600 11.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:2px}
+.need .hint{font-size:13px;color:var(--faint);margin-top:8px;line-height:1.45}
+.choice{display:block;width:100%;padding:8px 0;border-top:1px solid var(--border-soft)}
+.choice:first-child{border-top:0;padding-top:0}
+.choice .btn{width:100%;justify-content:center}
+.choice span{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:5px}
+details.sim{margin-top:12px;border-top:1px solid var(--border-soft);padding-top:8px}
+details.sim summary{font-size:13px;color:var(--faint)}
+.need .count{float:right;font:600 11px var(--mono);background:var(--warn);color:#1b1408;border-radius:10px;padding:0 7px}
+.health{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 2px}
+.health div{background:var(--raised);border:1px solid var(--border-soft);border-radius:8px;padding:7px 9px}
+.health b{display:block;font:600 18px var(--ui)}
+.health span{font-size:12px;color:var(--muted)}
+.ml-context{margin:12px 0;padding:9px 11px;border-left:2px solid #8fb5ff;background:var(--raised);border-radius:0 7px 7px 0;font-size:13px;line-height:1.5}
+.ml-context > b,.ml-context > summary{color:var(--text);font-weight:600}
+.ml-context p{margin:5px 0 0;color:var(--muted)}
+
+.center{display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);min-width:0;min-height:0}
+.insp{grid-template-columns:minmax(0,1fr)}
+/* resizable sections (drag the dividers, like ATLAS) */
+.side,.center,.insp,.pane{position:relative}
+.rz{position:absolute;z-index:6;background:transparent;transition:background-color .12s;touch-action:none}
+.rz:hover,.rz.on{background:rgba(255,155,74,.45)}
+.rz.x{top:0;bottom:0;width:7px;cursor:col-resize}.rz.y{left:0;right:0;height:7px;cursor:row-resize}
+.strip>.rz{bottom:-4px}.pane>.rz.x{right:-4px}.pane>.rz.y{bottom:-4px}
+[data-place="left"]>.column-rz{right:0}
+[data-place="right"]>.column-rz{left:0}
+[data-place="middle"]>.column-rz{display:none}
+.column-header{cursor:grab;touch-action:none}
+.moving-columns,.moving-columns *{cursor:grabbing!important;user-select:none}
+.moving-columns>.column-preview{outline:1px dashed #8fb5ff;outline-offset:-3px}
+.dragging-column{z-index:30;opacity:.88;box-shadow:0 16px 38px #0009}
+body.resizing{user-select:none}body.resizing *{cursor:inherit!important}
+.floating>.rz,.dockslot>.rz{display:none}
+/* floating panels */
+.detach{margin-left:6px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.detach:hover{color:var(--text);background:var(--raised);border-color:var(--border)}
+.tabs .detach{margin-left:auto;align-self:center}
+.floating{position:fixed;resize:both;overflow:hidden;border:1px solid #4a3c35;border-radius:10px;
+  min-width:min(360px,calc(100vw - 24px));min-height:min(220px,calc(100dvh - 68px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 68px);
+  box-shadow:0 0 0 1px rgba(255,110,60,.12),0 30px 80px -18px rgba(0,0,0,.95);background:var(--bg);margin:0}
+.floating .ph,.floating .tabs,.floating .edbar{cursor:move;user-select:none;touch-action:none}
+.floating.insp{display:grid;grid-template-rows:38px minmax(0,1fr)}
+.floating .tabbody{display:flex;flex-direction:column}
+.floating .cmhost{flex:1;min-height:0}
+.floating .cmhost .CodeMirror{height:100%!important;min-height:0}
+.dockslot{display:flex!important;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--bg) 0 10px,#100d0c 10px 20px)!important}
+.slotmsg{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;padding:10px;text-align:center;flex-wrap:wrap;justify-content:center}
+/* IDE-like editor */
+
+.ops.code-open:not([data-inspector="middle"]):not([data-inspector="left"]){grid-template-columns:var(--c1,290px) minmax(0,1fr) var(--c3e,minmax(460px,40vw))}
+.ops.full .insp{position:fixed;inset:56px 18px 18px 18px;z-index:40;border:1px solid var(--border);border-radius:12px;box-shadow:0 40px 100px -20px rgba(0,0,0,.9)}
+.ops.full::after{content:"";position:fixed;inset:0;background:rgba(5,4,4,.6);backdrop-filter:blur(4px);z-index:39}
+.edbar{display:flex;align-items:center;gap:10px;margin:-14px -14px 0;padding:0 10px 0 0;background:var(--surface);border-bottom:1px solid var(--border-soft);height:38px}
+.edtab{display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;background:var(--bg);border-right:1px solid var(--border-soft);font:500 13px var(--ui);box-shadow:inset 0 2px 0 var(--ember);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pyico{font:700 10px var(--mono);color:#1b1408;background:#f2b84b;border-radius:3px;padding:1px 4px}
+.edstate{margin-left:auto;font:12px var(--ui);color:var(--muted)}.edstate.ok{color:var(--ok)}
+.btn.small{height:28px;padding:0 10px;font-size:12.5px}
+.cmhost{margin:0 -14px;border-bottom:1px solid var(--border-soft)}
+.cmhost .CodeMirror{height:calc(100vh - 245px);min-height:320px;font:13.5px/1.65 var(--mono);background:var(--bg);color:#e8e1d6}
+.ops.full .cmhost .CodeMirror{height:calc(100vh - 200px)}
+.edfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px}
+.cm-s-aegis .CodeMirror-gutters{background:var(--surface);border-right:1px solid var(--border-soft)}
+.cm-s-aegis .CodeMirror-linenumber{color:#6f665c;padding:0 10px 0 6px}
+.cm-s-aegis .CodeMirror-cursor{border-left:2px solid var(--amber)}
+.cm-s-aegis .CodeMirror-selected,.cm-s-aegis.CodeMirror-focused .CodeMirror-selected{background:rgba(255,155,74,.18)}
+.cm-s-aegis .CodeMirror-activeline-background{background:rgba(255,255,255,.03)}
+.cm-s-aegis .cm-keyword{color:#ff8f6b}.cm-s-aegis .cm-def{color:#8fb5ff}.cm-s-aegis .cm-string{color:#a8d9a0}
+.cm-s-aegis .cm-comment{color:#857a6e;font-style:italic}.cm-s-aegis .cm-number{color:#f2b84b}.cm-s-aegis .cm-builtin{color:#d7a8ff}
+.cm-s-aegis .cm-variable-2,.cm-s-aegis .cm-property{color:#e8e1d6}.cm-s-aegis .cm-operator{color:#c4bbaf}.cm-s-aegis .cm-meta{color:#f2b84b}
+.CodeMirror-wrap pre.CodeMirror-line{word-break:break-word}
+.cm-line-change{background:#4ecb8d26!important}
+.demo-code-status{margin:8px 0}
+.toolbar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--border-soft);background:linear-gradient(var(--surface),var(--bg));flex-wrap:wrap}
+.toolbar .title{display:flex;flex-direction:column;min-width:0}
+.toolbar .title b{font:600 17px var(--display);letter-spacing:-.01em}
+.scen{display:flex;gap:2px;background:var(--raised);border:1px solid var(--border-soft);border-radius:9px;padding:2px;margin-left:auto}
+.scen button{border:0;background:none;color:var(--muted);font:500 13.5px var(--ui);padding:5px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.scen button.on{background:var(--hover);color:var(--text)}
+.scen button:disabled{cursor:default}
+.strip{display:grid;grid-template-columns:minmax(0,1fr);height:var(--strip,150px);padding:6px 10px 2px;border-bottom:1px solid var(--border-soft);background:var(--bg);position:relative}
+.strip .chartbox{position:relative;height:100%}
+
+.grid{display:grid;grid-template-columns:var(--gl,minmax(0,1.35fr)) minmax(0,1fr);grid-template-rows:minmax(0,var(--r1,1fr)) minmax(0,var(--r2,1fr)) minmax(0,var(--r3,1fr));min-height:0;background:var(--border-soft);gap:1px}
+.pane{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:34px minmax(0,1fr) auto;min-height:0;min-width:0;background:var(--bg)}
+.pane.main{grid-row:1 / -1}
+.pane.sel .ph{background:var(--raised)}
+.ph{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;background:var(--surface);border-bottom:1px solid var(--border-soft);font:600 13px var(--ui);white-space:nowrap;overflow:hidden}
+.ph .cli{font:12px var(--mono);color:var(--muted);font-weight:400}
+.ph .harness{width:3px;height:14px;border-radius:2px;background:var(--hp,#c8cdd2)}
+.ph .st{margin-left:auto;font:12.5px var(--ui);color:var(--muted);font-weight:500}
+.term{overflow-y:auto;padding:12px 14px;font:13px/1.7 var(--mono);color:#dcd5ca;min-height:0}
+.term .l{white-space:pre-wrap;word-break:break-word}
+.term .c{color:#a69a8c}
+.term .h{color:var(--text);font-weight:600}
+.term .g{color:var(--ok)}.term .r{color:var(--bad)}.term .y{color:var(--warn)}.term .o{color:var(--claude)}.term .b{color:#8fb5ff}
+.term .th{color:#efe9df;font-family:var(--ui);font-size:14px;line-height:1.55;border-left:2px solid var(--claude);padding:2px 0 2px 10px;margin:6px 0}
+.term .cursor::after{content:"▍";color:var(--claude);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.prompt{border-top:1px solid var(--border-soft);background:var(--surface);padding:8px 10px}
+.prompt form{display:flex;gap:6px;align-items:center}
+.prompt .sym{font:13px var(--mono);color:var(--claude)}
+.prompt input{flex:1;min-width:0;height:36px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:0 12px;font:14px var(--ui)}
+.prompt input:focus{outline:1px solid var(--claude);border-color:var(--claude)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{border:1px dashed #5a4a40;background:transparent;color:var(--text);border-radius:8px;padding:5px 10px;font:13px var(--ui);cursor:pointer;text-align:left}
+.chip:hover:not(:disabled){color:var(--text);border-color:var(--claude)}
+.chip:disabled{opacity:.4;cursor:default}
+
+.insp{border-left:1px solid var(--border-soft);background:var(--surface);display:grid;grid-template-rows:38px minmax(0,1fr);min-height:0}
+.tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--border-soft);align-items:flex-end}
+.tabs button{height:34px;border:0;background:none;color:var(--muted);font:500 14px var(--ui);padding:0 11px;cursor:pointer;border-radius:7px 7px 0 0}
+.tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--ember)}
+.tabbody{overflow-y:auto;padding:14px;min-height:0}
+.tabbody .empty{color:var(--muted);font-size:14px;padding:20px 4px;text-align:center}
+.md h2,.md h3{font:600 15px var(--display);margin:14px 0 6px;color:var(--text)}
+.md h1{font:600 17px var(--display);margin:0 0 8px}
+.md p,.md li{font-size:14px;line-height:1.6;color:#e2dbd0}
+.md ul{padding-left:18px;margin:4px 0}
+.md .resumo{background:var(--raised);border:1px solid var(--border);border-left:2px solid var(--claude);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+textarea.code{width:100%;height:calc(100vh - 230px);min-height:300px;resize:vertical;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#e8e1d6;padding:12px;font:13px/1.6 var(--mono);tab-size:4;white-space:pre}
+textarea.code:focus{outline:1px solid var(--amber)}
+textarea.code[readonly]{color:#9d958a}
+pre.diff{margin:8px 0 0;background:var(--bg);border:1px solid var(--border-soft);border-radius:8px;padding:10px;font:12.5px/1.55 var(--mono);overflow-y:auto;overflow-x:hidden;max-height:320px;white-space:pre-wrap;word-break:break-word}
+.add{color:var(--ok)}.del{color:var(--bad)}.hunk{color:#8fb5ff}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv td{padding:6px 4px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+.kv td:first-child{color:var(--faint);width:42%}
+
+
+/* ---------- laboratório (IDE) ---------- */
+.labide{display:grid;grid-template-columns:var(--lx,230px) minmax(0,1fr) var(--lc,330px);height:calc(100vh - 91px);min-height:620px}
+.ops-modes{display:flex;gap:5px;align-items:center;min-height:43px;padding:5px 12px;border-bottom:1px solid var(--border-soft);background:var(--surface);overflow-x:auto}
+.ops-modes button{white-space:nowrap}
+.ops-modes .on{background:var(--raised);color:var(--text);border-color:var(--border)}
+#ops [hidden],#lab [hidden]{display:none!important}
+.real-field{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.real-field input,.real-field select{min-width:0;color:var(--text);border:1px solid var(--border);border-radius:7px;background:var(--bg);padding:7px 9px}
+.real-form{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.real-log{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-editor{margin-top:8px}
+.project-editor .CodeMirror{height:clamp(240px,44vh,520px);background:var(--bg);color:#e8e1d6;font:13.5px/1.65 var(--mono)}
+.project-editor[hidden],.project-inspector-panel[hidden],.project-terminal[hidden]{display:none!important}
+.project-editor .acts{margin:6px 0}
+.project-terminal .real-log{max-height:none;padding:0;border:0}
+.project-terminal .small{margin:0 0 7px}
+.lx{background:linear-gradient(180deg,#171211 0%,var(--surface) 40%);border-right:1px solid var(--border-soft);padding:12px 10px;overflow-y:auto;position:relative}
+.files{list-style:none;margin:6px 0 10px;padding:0}
+.files li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;font:500 13.5px var(--ui);color:var(--muted)}
+.files li:hover{background:var(--raised);color:var(--text)}
+.files li.on{background:var(--raised);color:var(--text);box-shadow:inset 2px 0 0 var(--ember)}
+.files li .path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li .x{margin-left:auto;opacity:0;border:0;background:none;color:var(--faint);cursor:pointer;font-size:15px}
+.files li:hover .x{opacity:1}
+.lxacts{display:flex;flex-wrap:wrap;gap:6px}
+.contract{padding-left:16px;margin:4px 0}
+.steps2{padding-left:18px;margin:6px 0;line-height:1.75;color:#ddd6cb}.steps2 code{word-break:break-word}
+a.btn{text-decoration:none}.contract li{margin:3px 0}
+.lcenter{display:grid;grid-template-rows:minmax(0,1fr) var(--lb,250px);grid-template-columns:minmax(0,1fr);min-width:0;min-height:0}
+.leditor{display:grid;grid-template-rows:38px minmax(0,1fr)}
+.leditor:not(.floating){min-height:0;min-width:0}
+.leditor .edbar .detach{margin-right:6px}
+.labed{min-height:0;position:relative}
+.labed .CodeMirror{height:100%;font:13.5px/1.65 var(--mono);background:var(--bg);color:#e8e1d6}
+.lbottom{display:grid;grid-template-rows:36px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-top:1px solid var(--border);background:var(--bg)}
+.lbottom:not(.floating){min-height:0;position:relative}
+.lbottom.floating{position:fixed}
+.lbottom .tabs{background:var(--surface)}
+.lprob{overflow-y:auto;padding:10px 14px;min-height:0}
+.prob{border:1px solid var(--border-soft);border-left:3px solid var(--bad);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#120e0d}
+.prob h5{margin:0 0 4px;font:600 14px var(--mono);color:#ffb3b3;word-break:break-word}
+.prob .meta{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.prob pre{margin:6px 0 0;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;color:#d8d1c6;background:var(--bg);border:1px solid var(--border-soft);border-radius:6px;padding:8px}
+.prob .goto{color:var(--amber);background:none;border:0;cursor:pointer;font:600 12.5px var(--ui);padding:0}
+.lctl{border-left:1px solid var(--border-soft);background:var(--surface);overflow-y:auto;padding:12px 12px 20px;position:relative}
+.lctl h4,.lctl .kicker{margin:6px 2px 8px}
+.sliders{display:grid;gap:4px;margin-bottom:12px}
+.sliders label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.sliders label b{color:var(--text);font:600 13px var(--mono)}
+.lchart{position:relative;height:120px;margin-bottom:8px}
+.cm-line-hit{background:rgba(239,99,99,.22)!important}
+.lx>.rz{right:0}.lctl>.rz{left:0}.lbottom>.rz{top:-4px;bottom:auto}
+@media (max-width:1100px){.labide{grid-template-columns:minmax(0,1fr);height:auto}.lx,.lctl{border:0}.lcenter{grid-template-rows:420px var(--lb,300px)}.lx>.rz,.lctl>.rz{display:none}}
+
+/* ---------- other pages ---------- */
+.wrap{max-width:1320px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 60px}
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:20px;margin-bottom:14px;box-shadow:0 1px 0 rgba(236,229,216,.03) inset,0 18px 40px -28px rgba(0,0,0,.8)}
+.card h3{font:600 19px var(--display);margin:6px 0 8px;letter-spacing:-.01em}
+.card p{color:#ddd6cb}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cols>.card,.cols3>.card{margin:0}
+.big{font:700 32px var(--display);letter-spacing:-.02em}
+h1.hero{font:700 clamp(32px,4vw,56px)/1.1 var(--display);letter-spacing:-.03em;margin:8px 0 14px;max-width:960px}
+.lead{font-size:clamp(17px,1.5vw,20px);color:#ddd6cb;max-width:760px;line-height:1.55}
+.chartbox{position:relative;height:240px}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.tbl td,table.tbl th{padding:7px 6px;border-bottom:1px solid var(--border-soft);text-align:left}
+table.tbl th{color:var(--faint);font-weight:500}
+.spec{margin-top:22px}.spec .card{display:flex;flex-direction:column;gap:8px}
+table.spec-tbl{font-size:13.5px}table.spec-tbl td:first-child{color:var(--muted);white-space:nowrap;width:1%;padding-right:14px;vertical-align:top}
+table.spec-tbl td{overflow-wrap:anywhere}
+.gh-form{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:6px}.gh-form .real-field{flex:1 1 320px}
+#realSource{font-weight:400;font-size:13px;line-height:1.45;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.gh-log{max-height:240px;overflow:auto;white-space:pre-wrap;font:12.5px var(--mono);margin-top:8px}
+td.n{text-align:right;font:12px var(--mono)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--amber);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--ember)}
+textarea.logs{width:100%;min-height:120px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font:12px var(--mono)}
+.box{border-radius:10px;padding:12px 14px;font-size:14px;margin:10px 0;border:1px solid}
+.box.okb{background:rgba(78,203,141,.07);border-color:rgba(78,203,141,.3)}
+.box.badb{background:rgba(239,99,99,.07);border-color:rgba(239,99,99,.3)}
+.box.infob{background:rgba(255,155,74,.06);border-color:rgba(255,155,74,.28)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.feat{display:flex;gap:10px;align-items:center}
+.feat .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--raised);border:1px solid var(--border);color:var(--amber)}
+
+/* ---------- lab wall (home) ---------- */
+.lab{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border-soft);margin:22px 0 18px;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(255,120,50,.10), transparent 60%),
+    linear-gradient(180deg,#151110 0%,#100d0c 62%,#2a1a12 62.3%,#1d130e 100%);}
+.lab::before,.lab::after{content:"";position:absolute;top:0;bottom:0;width:22%;pointer-events:none}
+.lab::before{left:0;background:linear-gradient(90deg,rgba(220,30,20,.30),transparent)}
+.lab::after{right:0;background:linear-gradient(270deg,rgba(220,30,20,.30),transparent)}
+.cove{height:3px;margin:0 8%;background:linear-gradient(90deg,transparent,rgba(255,120,50,.9),transparent);filter:blur(1px)}
+.wall{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,2vw,26px);padding:46px 20px 70px;flex-wrap:wrap}
+.unit{position:relative;width:clamp(108px,12vw,150px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.unit::before{content:"";position:absolute;top:-46px;left:50%;width:120%;height:160px;transform:translateX(-50%);
+  background:radial-gradient(50% 60% at 50% 0%, rgba(255,236,210,.16), transparent 70%);pointer-events:none}
+.unit .box2{position:relative;width:100%;aspect-ratio:3/4;background:linear-gradient(160deg,#f3eee4,#d9d1c2);border-radius:10px;
+  box-shadow:0 18px 30px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ivory-ink)}
+.unit .box2 .i{width:30px;height:30px;stroke-width:1.5}
+.unit .box2 .leds{display:flex;gap:5px}
+.unit .box2 .leds i{width:6px;height:6px;border-radius:50%;background:#bdb4a5}
+.unit .box2 .leds i.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.unit .box2 .screen{width:56%;height:10px;border-radius:3px;background:#2b2622}
+.unit b{font:600 15px var(--display)}
+.unit span{font-size:12.5px;color:var(--muted);text-align:center}
+.unit.aegis .box2{background:linear-gradient(160deg,#fff4ea,#ead6c4);box-shadow:0 0 0 2px var(--ember),0 22px 50px -14px rgba(255,90,54,.7)}
+.unit.aegis .box2 .leds i.on{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.unit.aegis b{color:var(--amber)}
+.floorline{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 90px);pointer-events:none}
+
+@media (max-width:1180px){.rz{display:none}.ops,.ops.code-open:not([data-inspector="middle"]):not([data-inspector="left"]){grid-template-columns:240px minmax(0,1fr)}.insp{grid-column:1 / -1;border-left:0;border-top:1px solid var(--border-soft);height:560px}.ops{height:auto}}
+@media (max-width:820px){
+  .ops{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--border-soft)}
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.pane{min-height:260px}.pane.main{grid-row:auto;min-height:440px}
+  .cols,.cols3{grid-template-columns:minmax(0,1fr)}.titlebar{flex-wrap:wrap;height:auto;padding:6px 10px}.app{grid-template-rows:auto 1fr}
+  .tb-right .pyst{display:none}.scen{margin-left:0;overflow-x:auto;max-width:100%}
+  .nav{order:3;flex:1 1 100%;min-width:0}.tb-right{margin-left:auto}
+  .toolbar>*{min-width:0}.scen{flex:1 1 100%;order:3}
+}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 19.5 6v5.4c0 4.7-3.1 8.6-7.5 10.1-4.4-1.5-7.5-5.4-7.5-10.1V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></symbol>
+  <symbol id="i-detect" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.6 15.6 21 21"/><path d="M6.4 10.6h1.8l1.3-2.6 1.9 5.2 1.4-2.6h1.6"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 10a4 4 0 0 1 8 0v4.5a4 4 0 0 1-8 0z"/><path d="M12 11v7.5M4 13h4M16 13h4M5 7.5l3 2M19 7.5l-3 2M5 19.5l3-2.5M19 19.5l-3-2.5M9.6 6.3 8.2 4.5M14.4 6.3l1.4-1.8"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.2 18a1.8 1.8 0 0 0 1.6 2.5h10.4a1.8 1.8 0 0 0 1.6-2.5l-5.3-9.3V3.5"/><path d="M7.6 14.5h8.8"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15.5 8.5 12c1.5-4.6 4.6-7.8 10-8.5-.7 5.4-3.9 8.5-8.5 10z"/><path d="M8.5 12 5.5 11l2.5-3h3.5M12 15.5l1 3 3-2.5v-3.5"/><path d="M6.5 15.5c-1.4.6-2 2.4-2 4 1.6 0 3.4-.6 4-2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.2V12l3.2 2"/></symbol>
+  <symbol id="i-slow" viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11"/><path d="M8 3c0 4.2 4 5.2 4 9s-4 4.8-4 9M16 3c0 4.2-4 5.2-4 9s4 4.8 4 9"/></symbol>
+  <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4v.1"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.8" rx="7.2" ry="2.8"/><path d="M4.8 5.8v12.4c0 1.55 3.2 2.8 7.2 2.8s7.2-1.25 7.2-2.8V5.8"/><path d="M4.8 12c0 1.55 3.2 2.8 7.2 2.8s7.2-1.25 7.2-2.8"/></symbol>
+  <symbol id="i-traffic" viewBox="0 0 24 24"><path d="M3.5 20h17"/><path d="m5.5 15.5 4.2-4.2 3.3 3.3 6-6.1"/><path d="M15 8.5h4v4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/></symbol>
+  <symbol id="i-popout" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-dock" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 15h16"/><path d="m12 7v5m-2.5-2.5L12 12l2.5-2.5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+</defs></svg>
+
+<div class="app">
+<header class="titlebar">
+  <div class="wordmark"><svg class="i mark"><use href="#i-shield"/></svg>AEGIS</div>
+  <nav class="nav" id="nav">
+    <button data-p="home" class="on">Visão geral</button>
+    <button data-p="ops">Operação</button>
+    <button data-p="lab">Laboratório</button>
+    <button data-p="logs">Analisar logs</button>
+    <button data-p="model">O modelo</button>
+    <button data-p="about">Sobre</button>
+  </nav>
+  <div class="tb-right"><span class="pyst" id="pyst">preparando Python…</span><span class="modelabel" id="modeLabel">AGENTE GRAVADO</span></div>
+</header>
+
+<main>
+<!-- ================= VISÃO GERAL ================= -->
+<section class="page on" id="home"><div class="wrap">
+  <div class="kicker">AI Factory · etapa de operação</div>
+  <h1 class="hero">Detecta bugs em produção e entrega a correção para você aprovar.</h1>
+  <p class="lead">O Isolation Forest aprende o padrão normal da telemetria. Um desvio persistente abre a investigação. O agente propõe a correção, os testes validam e você decide se ela deve ser publicada.</p>
+
+  <div class="lab" aria-label="A esteira de uma AI Factory">
+    <div class="cove"></div>
+    <div class="wall">
+      <div class="unit"><div class="box2"><svg class="i"><use href="#i-plan"/></svg><div class="screen"></div><div class="leds"><i class="on"></i><i></i><i></i></div></div><b>Planejar</b></div>
+      <div class="unit"><div class="box2"><svg class="i"><use href="#i-code"/></svg><div class="screen"></div><div class="leds"><i class="on"></i><i></i><i></i></div></div><b>Programar</b></div>
+      <div class="unit"><div class="box2"><svg class="i"><use href="#i-flask"/></svg><div class="screen"></div><div class="leds"><i class="on"></i><i></i><i></i></div></div><b>Testar</b></div>
+      <div class="unit"><div class="box2"><svg class="i"><use href="#i-rocket"/></svg><div class="screen"></div><div class="leds"><i class="on"></i><i></i><i></i></div></div><b>Publicar</b></div>
+      <div class="unit aegis"><div class="box2"><svg class="i"><use href="#i-shield"/></svg><div class="screen"></div><div class="leds"><i class="on"></i><i class="on"></i><i class="on"></i></div></div><b>Operar · AEGIS</b><span>detecta e corrige</span></div>
+    </div>
+    <div class="floorline"></div>
+  </div>
+
+  <div class="cols3">
+    <div class="card"><div class="feat"><span class="ic"><svg class="i"><use href="#i-detect"/></svg></span><div class="kicker">1 · Detecta</div></div><p>Machine Learning percebe lentidão, erros e sobrecarga em segundos.</p></div>
+    <div class="card"><div class="feat"><span class="ic"><svg class="i"><use href="#i-bug"/></svg></span><div class="kicker">2 · Depura</div></div><p>Um agente de IA encontra a causa e escreve a correção.</p></div>
+    <div class="card"><div class="feat"><span class="ic"><svg class="i"><use href="#i-shield"/></svg></span><div class="kicker">3 · Você aprova</div></div><p>Testes automáticos e a sua revisão decidem o que vai para o ar.</p></div>
+  </div>
+  <section class="spec" id="spec" aria-labelledby="specTitle">
+    <div class="kicker" id="specTitle">Modelos em uso</div>
+    <div class="cols" style="margin-top:8px">
+      <div class="card"><div class="feat"><span class="ic"><svg class="i"><use href="#i-detect"/></svg></span><div><div class="kicker">Detecção · Machine Learning</div><h3 style="margin:2px 0 0" id="specMlName">Isolation Forest</h3></div></div>
+        <table class="tbl spec-tbl" id="specMl">
+          <tr><td>Algoritmo</td><td>Isolation Forest (scikit-learn), não supervisionado</td></tr>
+          <tr><td>Hiperparâmetros</td><td>100 árvores · max_samples 256 · max_features 1,0 · sem bootstrap · random_state 42</td></tr>
+          <tr><td>Entrada</td><td>5 métricas por janela de 10 s</td></tr>
+          <tr><td>Saída</td><td>nível de anomalia = −score_samples (não é probabilidade)</td></tr>
+          <tr><td>Alerta</td><td>nível acima do limite ou métrica fora dos limites aprendidos, 2 janelas seguidas</td></tr>
+        </table>
+        <p class="tiny muted">Nos seus projetos (Laboratório e GitHub) o AEGIS treina um Isolation Forest próprio, com os mesmos hiperparâmetros, usando a telemetria normal do projeto.</p></div>
+      <div class="card"><div class="feat"><span class="ic"><svg class="i"><use href="#i-bug"/></svg></span><div><div class="kicker">Depuração · agente de IA</div><h3 style="margin:2px 0 0" id="specAgentName">Claude Code CLI</h3></div></div>
+        <table class="tbl spec-tbl" id="specAgent">
+          <tr><td>Modelo</td><td><code>claude-opus-5-5</code> (Claude Opus 5.5, Anthropic), fixado com <code>--model</code> em todas as chamadas</td></tr>
+          <tr><td>Neste site</td><td>respostas gravadas de execuções reais do Claude Code CLI, feitas antes da fixação do modelo (o modelo não ficou registrado nelas). Nenhuma IA roda no navegador</td></tr>
+          <tr><td>Ao vivo</td><td>Estúdio local: <code>python -m src.studio</code></td></tr>
+          <tr><td>Permissões</td><td>Read, Edit e Write numa cópia isolada. Bash e web bloqueados</td></tr>
+          <tr><td>Controle</td><td>testes do projeto + aprovação humana do código exato (SHA-256)</td></tr>
+        </table>
+        <p class="tiny muted">Para trocar o modelo do agente, defina <code>AEGIS_AGENT_MODEL</code> antes de iniciar o Estúdio. O modelo efetivo aparece aqui e no topo da página.</p></div>
+    </div>
+  </section>
+  <div class="acts" style="margin-top:18px;align-items:center">
+    <button class="btn primary" data-open-demo>Testar a demonstração</button>
+    <button class="btn ghost" data-open-lab>Usar meu projeto</button>
+    <a class="btn ghost" href="kit-de-testes.zip" download>Baixar kit de testes</a>
+    <span class="small muted">A demonstração roda no navegador.</span>
+  </div>
+  <details class="card" style="margin-top:16px"><summary>Como experimentar com os arquivos do kit</summary>
+    <ol class="small steps2">
+      <li>Extraia o ZIP. Em <b>Analisar logs → Enviar arquivo</b>, compare os dois arquivos de <code>01-logs</code>. O segundo contém pedidos com brinde e erros.</li>
+      <li>Em <b>Laboratório → Importar pasta</b>, escolha <code>02-livraria</code>. Em <b>Importar arquivos</b>, selecione o teste de <code>03-arquivo</code>. Rode o projeto e acompanhe a aprendizagem na Operação.</li>
+      <li>Para monitorar um serviço HTTP em execução e revisar uma cópia, use <code>04-loja-http</code>. O roteiro explica como iniciar o servidor, gerar tráfego e conferir a correção.</li>
+    </ol><a href="experimentar/LEIA-ME.txt" target="_blank" rel="noopener">Abrir roteiro completo</a>
+  </details>
+  <div class="cols" style="margin-top:22px">
+    <div class="card"><div class="kicker">Experimente no navegador</div><h3>Laboratório</h3>
+      <p>Escreva ou importe o seu próprio projeto Python, rode com tráfego, provoque estresse e veja o AEGIS detectar. Corrija no editor e aplique sem desligar.</p>
+      <div class="acts"><button class="btn" onclick="go('lab')">Abrir o Laboratório</button></div></div>
+    <div class="card"><div class="kicker">Use num projeto real</div><h3>Baixe e rode no seu computador</h3>
+      <ol class="small steps2">
+        <li>Baixe o código e instale: <code>pip install -r requirements.txt</code></li>
+        <li>Veja num projeto real de exemplo (servidor HTTP + banco): <code>python -m aegis demo</code></li>
+        <li>Use num repositório do GitHub: <code>python -m src.studio --github https://github.com/usuario/projeto</code>, ou cole a URL no Laboratório</li>
+        <li>No seu projeto: <code>python -m aegis learn --logs seu_log.jsonl</code> e depois <code>python -m aegis watch --logs seu_log.jsonl --fix --project . --test "python -m pytest -q"</code></li>
+      </ol>
+      <p class="small muted">O agente usa o Claude Code, se estiver instalado. Sem ele, o AEGIS detecta, abre o incidente e você corrige revisando no terminal.</p>
+      <div class="acts"><a class="btn primary" href="https://github.com/armandocarlini/AEGIS" target="_blank" rel="noopener">Código no GitHub</a><a class="btn ghost" href="aegis-code.zip" download>Baixar o AEGIS (.zip)</a></div></div>
+  </div>
+</div></section>
+
+<!-- ================= OPERAÇÃO ================= -->
+<section class="page" id="ops">
+<div class="ops-modes" aria-label="Projeto em operação">
+  <button class="btn small ghost on" data-op-view="demo" aria-pressed="true">Demonstração</button>
+  <button class="btn small ghost" data-op-view="python" aria-pressed="false">Python no navegador</button>
+  <button class="btn small ghost" data-op-view="real" aria-pressed="false">Projeto real</button>
+</div>
+<div id="opsProject" hidden></div>
+<div id="opsReal" hidden>
+  <h1 class="hero" id="realProjectName" style="font-size:clamp(28px,3vw,40px)">Projeto real</h1>
+  <div id="realUnpaired" class="card">
+    <p>Pareie o AEGIS local para acompanhar a telemetria de um projeto ou executar uma cópia editável.</p>
+    <button class="btn primary" data-open-lab>Preparar projeto no Laboratório</button>
+  </div>
+  <div class="real-grid" id="realOpsGrid" hidden>
+    <section class="card">
+      <h3>Machine Learning · Monitor</h3>
+      <p class="small" id="realModel">Aprenda o padrão normal a partir dos logs do projeto.</p>
+      <div class="acts">
+        <button class="btn small" data-real-action="live">Conectar logs do projeto</button>
+        <button class="btn small" data-real-action="copy">Aprender com a cópia</button>
+        <button class="btn small ghost" data-real-action="unwatch">Parar monitor</button>
+      </div>
+      <div class="chartbox" id="realChartBox" hidden><canvas id="realChart"></canvas></div>
+      <p class="small muted" id="realMetrics"></p>
+      <details class="ml-context">
+        <summary>Como o Isolation Forest detecta</summary>
+        <p>As árvores fazem cortes aleatórios nas métricas de cada janela. Quanto menos cortes separam uma janela das demais, maior seu nível de anomalia. Limites aprendidos por métrica complementam o resultado.</p>
+        <p>Dois intervalos anormais seguidos abrem um incidente para revisão. O modelo mede o desvio. A causa é investigada com o código e os logs.</p>
+      </details>
+      <h3>Incidente</h3>
+      <p class="small" id="realIncident">Aguardando um desvio.</p>
+      <pre class="diff real-log" id="realIncidentDetails" hidden></pre>
+    </section>
+    <section class="card">
+      <h3>Código e revisão</h3>
+      <div class="acts">
+        <button class="btn small" data-real-action="import">Importar cópia para revisar</button>
+        <button class="btn small ghost" data-real-action="run">Executar cópia</button>
+        <button class="btn small ghost" data-real-action="stop">Parar cópia</button>
+        <button class="btn small ghost" data-real-action="traffic">Gerar tráfego normal</button>
+      </div>
+      <p class="small muted" id="realSource" hidden></p>
+      <p class="small muted" id="realRevision"></p>
+      <label class="real-field" for="realFiles">Arquivo no rascunho
+        <select id="realFiles"><option value="">Selecione um arquivo</option></select>
+      </label>
+      <textarea class="code" id="realCode" aria-label="Código do arquivo" spellcheck="false" hidden></textarea>
+      <div class="acts">
+        <button class="btn small" data-real-action="save">Salvar rascunho</button>
+        <button class="btn small ghost" data-real-action="diff">Ver diff</button>
+        <button class="btn small ghost" data-real-action="agent">Pedir correção ao agente</button>
+        <button class="btn small ghost" data-real-action="context">Copiar contexto</button>
+        <button class="btn small ghost" id="realUseProposal" hidden>Usar proposta no editor</button>
+      </div>
+      <pre class="diff real-log" id="realDiff" hidden></pre>
+      <div class="acts">
+        <button class="btn small" data-real-action="tests">Rodar testes</button>
+        <button class="btn small go" data-real-action="approve">Aprovar revisão</button>
+        <button class="btn small primary" data-real-action="publish">Publicar na cópia</button>
+      </div>
+      <p class="small" id="realFeedback" role="status"></p>
+      <details><summary>Testes</summary><pre class="diff real-log" id="realTests"></pre></details>
+      <details><summary>Saída da execução</summary><pre class="diff real-log" id="realProcess"></pre></details>
+    </section>
+  </div>
+</div>
+<div class="ops" id="opsGrid">
+  <aside class="side">
+    <h4 class="kicker">Precisa de você <span class="count" id="needCount" hidden>1</span></h4>
+    <div class="need" id="need"></div>
+    <h4 class="kicker">Pipeline</h4>
+    <ul class="stages" id="stages"></ul>
+    <details class="ml-context">
+      <summary>Machine Learning na detecção</summary>
+      <p>O Isolation Forest aprendeu o padrão normal da loja. Suas árvores fazem cortes aleatórios nas métricas. Quanto menos cortes isolam um intervalo, maior seu nível de anomalia.</p>
+      <p>A cada 10 s, o modelo avalia em conjunto o tempo médio, o percentil 95 de resposta, a taxa de erros, as consultas por acesso e o volume de acessos.</p>
+    </details>
+    <h4 class="kicker">Saúde do sistema</h4>
+    <div class="health">
+      <div><b id="hLat">·</b><span>tempo de resposta</span></div>
+      <div><b id="hQ">·</b><span>consultas por acesso</span></div>
+      <div><b id="hErr">·</b><span>acessos com erro</span></div>
+      <div><b id="hVer">·</b><span>versão no ar</span></div>
+    </div>
+  </aside>
+
+  <div class="center">
+    <div class="toolbar">
+      <div class="title"><span class="kicker">Operação · loja fictícia</span><b id="opsTitle">orders-api</b></div>
+      <div class="scen" id="scen">
+        <button data-sc="growth" class="on">Crescimento do uso</button>
+        <button data-sc="gift">Dado inesperado</button>
+        <button data-sc="dblock">Banco instável</button>
+      </div>
+      <button class="btn small ghost" id="bDemoCode" aria-pressed="false">Ver código</button>
+      <button class="btn ghost" id="bReset"><svg class="i"><use href="#i-reset"/></svg>Recomeçar</button>
+    </div>
+    <div class="strip"><div class="chartbox"><canvas id="cLive"></canvas></div></div>
+    <div class="grid">
+      <div class="pane main" id="pAgent" style="--hp:var(--claude)">
+        <div class="ph"><span class="dot" id="dAgent"></span><span class="harness"></span>agente-debug <span class="cli">Claude Code</span><span class="st" id="sAgent">aguardando alerta</span></div>
+        <div class="term" id="tAgent"></div>
+        <div class="prompt">
+          <form id="askForm"><span class="sym">›</span><input id="askInput" placeholder="Peça uma mudança ao agente" autocomplete="off" disabled><button class="btn" id="askBtn" disabled><svg class="i"><use href="#i-send"/></svg>Enviar</button></form>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <div class="pane" id="pMon" style="--hp:#8fb5ff">
+        <div class="ph"><span class="dot" id="dMon"></span><span class="harness"></span>monitor <span class="cli">Isolation Forest</span><span class="st" id="sMon">desligado</span></div>
+        <div class="term" id="tMon"></div><div></div>
+      </div>
+      <div class="pane" id="pTest" style="--hp:var(--ok)">
+        <div class="ph"><span class="dot" id="dTest"></span><span class="harness"></span>testes <span class="cli">pytest</span><span class="st" id="sTest"></span></div>
+        <div class="term" id="tTest"></div><div></div>
+      </div>
+      <div class="pane" id="pDep" style="--hp:var(--amber)">
+        <div class="ph"><span class="dot" id="dDep"></span><span class="harness"></span>deploy <span class="cli">orquestrador</span><span class="st" id="sDep"></span></div>
+        <div class="term" id="tDep"></div><div></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="insp">
+    <div class="tabs" id="itabs"><button data-it="diag" class="on">Diagnóstico</button><button data-it="code">Código</button><button data-it="inc">Incidente</button></div>
+    <div class="tabbody" id="ibody"></div>
+  </aside>
+</div>
+</section>
+
+
+<!-- ================= LABORATÓRIO ================= -->
+<section class="page" id="lab">
+<div class="wrap">
+  <h1 class="hero" style="font-size:clamp(28px,3vw,40px)">Preparar projeto</h1>
+  <div class="card">
+    <h3>Python no navegador</h3>
+    <p>Crie um projeto, importe arquivos ou abra o exemplo. A Operação reúne o editor, o monitor e os testes.</p>
+    <button class="btn primary" data-open-python>Abrir editor na Operação</button>
+  </div>
+  <div class="card" id="ghCard">
+    <div class="kicker">Projeto real</div>
+    <h3>Importar do GitHub</h3>
+    <p>Cole a URL de um repositório. O AEGIS baixa o projeto, detecta a linguagem, instala as dependências, coloca um proxy de telemetria na frente do serviço e abre tudo na Operação. O repositório original nunca é alterado: o AEGIS testa e publica cópias.</p>
+    <form class="gh-form" id="ghForm">
+      <label class="real-field">URL do repositório<input type="text" id="ghUrl" placeholder="https://github.com/usuario/projeto" autocomplete="off" spellcheck="false" required></label>
+      <button class="btn primary" type="submit" id="ghSubmit">Importar do GitHub</button>
+    </form>
+    <p class="small" id="ghStatus" role="status"></p>
+    <pre class="diff gh-log" id="ghLog" hidden></pre>
+    <div class="acts" id="ghNext" hidden></div>
+    <details class="sim"><summary>Como funciona e o que é suportado</summary>
+      <ul class="small steps2">
+        <li>Projetos Node.js, Python (Flask, FastAPI, Django ou script), Go e Java (Maven/Gradle) rodam no Estúdio local, com o runtime da sua máquina. Pareie o Estúdio abaixo antes de importar.</li>
+        <li>Sem o Estúdio, o site importa só projetos Python no formato do Laboratório (<code>app.py</code> com <code>handle(db, request)</code>) e os roda no navegador.</li>
+        <li>Também dá para abrir direto pelo terminal: <code>python -m src.studio --github https://github.com/usuario/projeto</code>.</li>
+        <li>Repositórios privados usam as credenciais do git desta máquina ou a variável <code>GITHUB_TOKEN</code>.</li>
+      </ul></details>
+  </div>
+  <div class="card">
+    <h3>Estúdio local (runtime do seu computador)</h3>
+    <p>Conecte os logs de uma aplicação que já está rodando ou importe uma cópia para editar, testar e executar com o runtime da sua linguagem.</p>
+    <p class="small muted">Inicie <code>python -m src.studio</code> (ou <code>--projeto caminho/aegis-project.json</code>) e use o código que aparece no terminal. No Space, abra também o <a href="https://armandocarlini-aegis-self-healing.static.hf.space/" target="_blank" rel="noopener">app em uma aba própria</a> se o navegador bloquear o acesso local dentro da página do Hugging Face.</p>
+    <form class="real-form" id="realPair">
+      <label class="real-field">Porta local<input type="number" id="realPort" value="8770" min="1" max="65535" required></label>
+      <label class="real-field">Código do terminal<input type="password" id="realToken" autocomplete="off" required></label>
+      <button class="btn primary" type="submit">Parear</button>
+    </form>
+    <p class="small" id="realPairStatus" role="status"></p>
+    <div class="acts" id="realPrepare" hidden>
+      <button class="btn" data-real-prepare="live">Conectar projeto em execução</button>
+      <button class="btn" data-real-prepare="import">Importar projeto configurado</button>
+      <button class="btn ghost" data-real-prepare="open">Abrir na Operação</button>
+    </div>
+  </div>
+</div>
+<div class="labide" id="labGrid">
+  <aside class="lx">
+    <div class="kicker">Seu projeto</div>
+    <ul class="files" id="labFiles"></ul>
+    <div class="lxacts">
+      <button class="btn small" id="labNew">Novo arquivo</button>
+      <button class="btn small ghost" id="labImportFiles">Importar arquivos</button>
+      <input type="file" id="labImport" multiple accept=".py,.txt,.sql,.json,.csv,.md,.toml,.ini,.yaml,.yml" hidden>
+      <button class="btn small ghost" id="labImportFolder">Importar pasta</button>
+      <input type="file" id="labFolder" webkitdirectory multiple hidden>
+      <button class="btn small ghost" id="labDownload">Baixar arquivo</button>
+      <button class="btn small ghost" id="labNewProject">Novo projeto</button>
+      <button class="btn small ghost" id="labRestore">Exemplo</button>
+    </div>
+    <p class="small muted">Para experimentar, <a href="kit-de-testes.zip" download>baixe o kit</a> e importe a pasta <code>02-livraria</code>.</p>
+    <p class="small muted" id="labFileStatus" role="status" hidden></p>
+    <details class="sim" open><summary>Como funciona</summary>
+      <p class="small muted">O <code>app.py</code> precisa ter:</p>
+      <ul class="small muted contract">
+        <li><code>handle(db, request)</code> atende um acesso</li>
+        <li><code>setup(db)</code> opcional, prepara o banco</li>
+        <li><code>make_request(i, rng)</code> opcional, gera acessos</li>
+        <li><code>make_bad_request(rng)</code> opcional, gera dados estranhos</li>
+      </ul>
+      <p class="small muted"><code>db</code> funciona como sqlite3. Exceção vira erro 500. Arquivos <code>test_*.py</code> rodam antes de aplicar mudanças.</p>
+    </details>
+  </aside>
+
+  <div class="lcenter">
+    <div class="leditor" id="labEditorPanel">
+      <div class="edbar" id="labEditorBar" style="margin:0"><div class="edtab" id="labTab"><span class="pyico">py</span><span id="labTabName">app.py</span></div>
+        <span class="edstate" id="labDirty"></span></div>
+      <div id="labEditor" class="labed"></div>
+    </div>
+    <div class="lbottom" id="labConsole">
+      <div class="tabs" id="labTabs"><button data-lt="mon" class="on">Monitor</button><button data-lt="prob">Problemas <span class="count" id="probCount" hidden>0</span></button><button data-lt="tests">Testes</button><button data-lt="agent">Agente</button></div>
+      <div class="term" id="labMon"></div>
+      <div class="lprob" id="labProb" hidden></div>
+      <div class="term" id="labTests" hidden></div>
+      <div class="lprob" id="labAgent" hidden></div>
+    </div>
+  </div>
+
+  <aside class="lctl">
+    <div class="kicker">Execução</div>
+    <div class="need" id="labNeed"></div>
+    <div class="kicker">Estresse</div>
+    <div class="sliders">
+      <label>Acessos por intervalo <b id="vRate">30</b></label><input type="range" id="sRate" min="5" max="300" step="5" value="30">
+      <label>Banco lento <b id="vSlow">+0 ms</b></label><input type="range" id="sSlow" min="0" max="40" step="1" value="0">
+      <label>Falhas no banco <b id="vLock">0%</b></label><input type="range" id="sLock" min="0" max="50" step="1" value="0">
+      <label>Dados estranhos <b id="vBad">0%</b></label><input type="range" id="sBad" min="0" max="50" step="1" value="0">
+      <div class="acts"><button class="btn small" id="labPeak">Pico de acessos</button><button class="btn small ghost" id="labCalm">Tudo normal</button></div>
+    </div>
+    <div class="kicker">Saúde</div>
+    <details class="ml-context">
+      <summary>Machine Learning no seu projeto</summary>
+      <p>O Isolation Forest treina com os primeiros 20 intervalos e usa outros 10 para calibrar o limite. As árvores fazem cortes aleatórios. Intervalos isolados com menos cortes recebem um nível de anomalia maior.</p>
+      <p>O modelo combina tempo médio, percentil 95 de resposta, taxa de erros, consultas por acesso e volume. Limites por métrica complementam o modelo e capturam saltos como erros após um treino sem falhas.</p>
+      <p>Dois intervalos anormais seguidos abrem um alerta. A aba Problemas mostra o contexto para investigar e testar uma correção.</p>
+    </details>
+    <div class="lchart"><canvas id="cLab"></canvas></div>
+    <div class="health" id="labHealth">
+      <div><b id="lLat">·</b><span>tempo médio</span></div>
+      <div><b id="lQ">·</b><span>consultas por acesso</span></div>
+      <div><b id="lErr">·</b><span>acessos com erro</span></div>
+      <div><b id="lReq">·</b><span>acessos por intervalo</span></div>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- ================= LOGS ================= -->
+<section class="page" id="logs"><div class="wrap">
+  <div class="kicker">Analisar logs</div>
+  <h1 class="hero" style="font-size:clamp(28px,3vw,40px)">Onde o sistema saiu do normal?</h1>
+  <p class="lead">Escolha registros de acesso para ver quais intervalos fogem do padrão aprendido pelo modelo.</p>
+  <div class="ml-context">
+    <b>Machine Learning na análise de logs</b>
+    <p>O AEGIS agrupa os acessos em intervalos. O Isolation Forest combina cinco métricas de cada grupo e faz cortes aleatórios nos valores. Um intervalo isolado com menos cortes recebe um nível de anomalia maior.</p>
+    <p>O modelo usa tempo médio de resposta, percentil 95 (p95), taxa de erros, consultas por acesso e volume de acessos para encontrar desvios que podem passar despercebidos em uma única métrica.</p>
+  </div>
+  <div class="card">
+    <div class="kicker">Exemplos reais da loja</div>
+    <div class="acts">
+      <button class="btn" data-ex="growth">Crescimento do uso</button>
+      <button class="btn" data-ex="gift">Dado inesperado</button>
+      <button class="btn" data-ex="dblock">Banco instável</button>
+      <button class="btn ghost" id="bFromLive">Logs da sala de operação</button>
+      <label class="btn ghost">Enviar arquivo<input type="file" id="logFile" accept=".jsonl,.json,.csv,.txt,.log" hidden></label>
+    </div>
+    <p class="small muted">Para comparar tráfego saudável e uma falha, <a href="kit-de-testes.zip" download>baixe o kit</a> e envie os arquivos de <code>01-logs</code>, um de cada vez.</p>
+    <details><summary>Colar logs</summary>
+      <p class="small muted">JSON por linha ou CSV com <code>latency_ms</code>, <code>db_queries</code> e, se tiver, <code>status</code> e <code>ts</code>.</p>
+      <textarea class="logs" id="logText"></textarea>
+      <div class="acts"><button class="btn" id="bAnalyze">Analisar</button></div>
+    </details>
+    <div id="logMsg" class="small" style="margin-top:10px"></div>
+  </div>
+  <div id="logResult" hidden>
+    <div class="card"><h3 id="logHeadline"></h3><p class="small muted" id="logSub"></p><div class="chartbox"><canvas id="cLogs"></canvas></div><div id="logErrors"></div>
+      <details><summary>Ver tabela</summary><div style="overflow-x:auto"><table class="tbl" id="logTable"></table></div></details></div>
+    <p class="small muted">Use os intervalos destacados e os erros listados como ponto de partida para investigar. Na Operação, dois intervalos anormais seguidos abrem um incidente para o agente de debug.</p>
+    <p class="small muted">O modelo desta página aprendeu o padrão da loja. Para treinar com a telemetria de outro projeto, use o Laboratório ou a CLI.</p>
+  </div>
+</div></section>
+
+<!-- ================= MODELO ================= -->
+<section class="page" id="model"><div class="wrap">
+  <div class="kicker">Machine Learning</div>
+  <h1 class="hero" style="font-size:clamp(28px,3vw,40px)">Como o modelo funciona</h1>
+  <div class="cols">
+    <div class="card"><div class="kicker">A ideia</div><h3>Isolation Forest</h3>
+      <p>O Isolation Forest é um modelo não supervisionado. Cada uma das 100 árvores escolhe métricas e pontos de corte ao acaso. Se bastam poucos cortes para isolar um intervalo na maioria das árvores, ele recebe um nível de anomalia maior.</p>
+      <p>O treino usou somente intervalos normais. Assim, o AEGIS pode detectar desvios sem ter exemplos dos bugs que aparecerão em produção. O limiar vem de uma amostra normal separada do treinamento.</p></div>
+    <div class="card"><div class="kicker">O que ele observa a cada 10 s</div>
+      <table class="tbl">
+        <tr><td><div class="feat"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span>Tempo médio de resposta</div></td></tr>
+        <tr><td><div class="feat"><span class="ic"><svg class="i"><use href="#i-slow"/></svg></span>Tempo de resposta no percentil 95 (p95)</div></td></tr>
+        <tr><td><div class="feat"><span class="ic"><svg class="i"><use href="#i-error"/></svg></span>Acessos com erro</div></td></tr>
+        <tr><td><div class="feat"><span class="ic"><svg class="i"><use href="#i-db"/></svg></span>Consultas ao banco por acesso</div></td></tr>
+        <tr><td><div class="feat"><span class="ic"><svg class="i"><use href="#i-traffic"/></svg></span>Número de acessos</div></td></tr>
+      </table></div>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div class="card"><div class="kicker">Resultados no teste · 750 intervalos novos</div>
+      <div class="cols3" style="gap:10px;margin-top:10px">
+        <div><div class="big ok" id="kAcc">·</div><div class="small muted">de acerto</div></div>
+        <div><div class="big" id="kRec">·</div><div class="small muted">dos problemas detectados</div></div>
+        <div><div class="big" id="kFp">·</div><div class="small muted">de alarmes falsos</div></div>
+      </div>
+      <div class="box infob">Uma regra simples de tempo detecta só <b id="kBase"></b> dos problemas.</div>
+      <details><summary>Métricas completas</summary><table class="tbl" id="mtable"></table><table class="tbl" id="ptype" style="margin-top:10px"></table></details></div>
+    <div class="card"><div class="kicker">Teste você mesmo</div>
+      <label class="small">Consultas ao banco por acesso: <b id="lq"></b></label><input type="range" id="rq" min="1" max="40" step="1" value="2">
+      <label class="small">Tempo médio de resposta: <b id="ll"></b></label><input type="range" id="rl" min="4" max="60" step="0.5" value="8">
+      <label class="small">Acessos com erro: <b id="le"></b></label><input type="range" id="re" min="0" max="1" step="0.01" value="0">
+      <div id="tryOut"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="kicker">Dados</div>
+    <p>Dados sintéticos e reproduzíveis. O treino usa 2.000 intervalos normais. O limite é o percentil 98 dos níveis de anomalia em outros 500 intervalos normais. Os 750 intervalos de teste medem o desempenho final.</p>
+    <details><summary>Distribuição dos níveis de anomalia</summary><div class="chartbox"><canvas id="cHist"></canvas></div></details>
+    <details><summary>Detalhes técnicos</summary><table class="tbl" id="params"></table><p class="small muted" id="parity"></p></details></div>
+</div></section>
+
+<!-- ================= SOBRE ================= -->
+<section class="page" id="about"><div class="wrap">
+  <div class="kicker">Sobre o trabalho</div>
+  <h1 class="hero" style="font-size:clamp(28px,3vw,40px)">AEGIS · AI Self-Healing System</h1>
+  <div class="cols">
+    <div class="card"><div class="kicker">Pergunta de pesquisa</div><p>Como usar Machine Learning e agentes de IA para encontrar e corrigir mais rápido os bugs de produção, mantendo testes e supervisão humana?</p></div>
+    <div class="card"><div class="kicker">O que o protótipo mostra</div><ul class="small" style="padding-left:18px;margin:6px 0;color:#ddd6cb;line-height:1.7">
+      <li>Detecção de 3 problemas que o modelo nunca viu.</li>
+      <li>Um agente de IA corrigindo cada caso.</li>
+      <li>Testes barrando correções erradas.</li>
+      <li>Revisão humana com edição, pedidos ao agente e aprovação.</li></ul></div>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div class="card"><div class="kicker">Limitações</div><ul class="small" style="padding-left:18px;margin:6px 0;color:#ddd6cb;line-height:1.7">
+      <li>Dados sintéticos e uma loja fictícia.</li>
+      <li>Alarmes falsos existem (cerca de 1 a 2%).</li>
+      <li>O modelo mostra que algo mudou, não a causa.</li>
+      <li>O agente pode errar, por isso testes e humano.</li>
+      <li>Neste site o agente é gravado. Ao vivo: <code>python -m src.studio</code>.</li></ul></div>
+    <div class="card"><div class="kicker">Arquivos</div><p class="small"><a href="aegis-code.zip">Código-fonte (.zip)</a> · <a href="model.json">modelo</a> · <a href="metrics.json">métricas</a> · <a href="telemetry_windows.csv">dados</a> · <a href="agent_runs.json">gravações do agente</a> · logs: <a href="logs_growth.jsonl">crescimento</a>, <a href="logs_gift.jsonl">brinde</a>, <a href="logs_dblock.jsonl">banco</a></p></div>
+  </div>
+</div></section>
+</main>
+</div>
+<script src="aegis.js"></script>
+<script src="lab.js"></script>
+<script src="project_lab.js"></script>
+</body>
+</html>
